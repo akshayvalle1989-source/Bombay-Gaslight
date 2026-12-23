@@ -423,9 +423,34 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           <div ref={parallaxRef} className="absolute inset-0 will-change-transform md:inset-[-16px]">
             {/* ============================================================== */}
             {/* FRAME 1: Before everything, the flame.                         */}
+            {/* - Mobile (<768px): Full-screen 4K polka-dot stove portrait     */}
+            {/* - Desktop (>=768px): Original hero-2-stove.jpg (untouched)     */}
             {/* ============================================================== */}
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
-              <div className="hero-stage-canvas">
+              {/* Mobile-only full-screen 4K polka-dot stove */}
+              <div className="md:hidden absolute inset-0 overflow-hidden">
+                <img
+                  src="/images/mobile-hero-stove-4k.jpg"
+                  alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame"
+                  className="h-full w-full object-cover object-center"
+                />
+                {/* Subtle pulsing electric-blue flame glow locked to the lit left burner */}
+                <div
+                  aria-hidden="true"
+                  className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+                  style={{
+                    left: '34.5%',
+                    top: '54%',
+                    width: '30%',
+                    height: '18%',
+                    background:
+                      'radial-gradient(ellipse at center, rgba(56,189,248,0.45) 0%, rgba(14,165,233,0.12) 55%, rgba(56,189,248,0) 80%)',
+                  }}
+                />
+              </div>
+
+              {/* Desktop-only original Frame 1 canvas (completely untouched) */}
+              <div className="hidden md:block hero-stage-canvas">
                 <img
                   src="/images/hero-2-stove.jpg"
                   alt="Three-burner matte black glass and brass gas stove with live electric-blue flames"
@@ -728,34 +753,15 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Mobile-only transparent frosted glass numeric quantifier with black serif text */}
-            <div
-              ref={mobileQuantifierRef}
-              style={{ opacity: 0 }}
-              className="md:hidden absolute top-[20%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
-            >
-              <div
-                className="flex flex-col items-center justify-center rounded-[20px] border border-white/65 bg-white/20 px-7 py-4 text-center backdrop-blur-md shadow-[0_8px_32px_rgba(22,33,62,0.08)]"
-                style={{ fontFamily: 'var(--font-quantifier)' }}
-              >
-                <span className="tabular-nums text-[2.45rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
-                  {legacyYears}+
-                </span>
-                <span className="mt-1.5 whitespace-nowrap text-[0.95rem] font-medium leading-snug tracking-[0.01em] text-[#1a1a1a]/90">
-                  Years of Service and Legacy
-                </span>
-              </div>
-            </div>
-
-            {/* Mobile-only "Before everything, the flame." with Osmo block-out text reveal */}
+            {/* Mobile-only "Before everything, the flame." pushed up above the stove with Osmo block-out reveal */}
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[78.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center"
+              className="md:hidden absolute top-[14%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center"
             >
               <h1
-                className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[1.08] font-black tracking-[-0.03em] text-[#8b3e1b]"
-                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
+                className="font-editorial text-[clamp(2rem,7.6vw,2.75rem)] leading-[1.06] font-black tracking-[-0.03em] text-[#fffaf2]"
+                style={{ textShadow: '0 4px 20px rgba(15, 36, 56, 0.28)' }}
               >
                 {[0, 1].map((lineIdx) => (
                   <span key={lineIdx} className="block">
@@ -784,7 +790,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               mobileBlockWordCurtainRefs.current[idx] = el
                             }}
                             style={{
-                              backgroundColor: '#e59a32',
+                              backgroundColor: '#f4cf5d',
                               transform: 'scaleY(0)',
                               transformOrigin: 'bottom center',
                             }}
@@ -796,6 +802,25 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   </span>
                 ))}
               </h1>
+            </div>
+
+            {/* Mobile-only transparent frosted glass numeric quantifier with black serif text */}
+            <div
+              ref={mobileQuantifierRef}
+              style={{ opacity: 0 }}
+              className="md:hidden absolute top-[30.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+            >
+              <div
+                className="flex flex-col items-center justify-center rounded-[20px] border border-white/65 bg-white/25 px-6 py-3 text-center backdrop-blur-md shadow-[0_8px_32px_rgba(14,32,52,0.12)]"
+                style={{ fontFamily: 'var(--font-quantifier)' }}
+              >
+                <span className="tabular-nums text-[2.25rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
+                  {legacyYears}+
+                </span>
+                <span className="mt-1 whitespace-nowrap text-[0.9rem] font-medium leading-snug tracking-[0.01em] text-[#1a1a1a]/92">
+                  Years of Service and Legacy
+                </span>
+              </div>
             </div>
 
             {/* Desktop-only original headline (completely untouched) */}
