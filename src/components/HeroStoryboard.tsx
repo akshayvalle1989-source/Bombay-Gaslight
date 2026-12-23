@@ -383,10 +383,39 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* ============================================================== */}
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
               <div className="hero-stage-canvas">
+                {/* Mobile-only seamless top extension: stretches exact cream cupboard & blue walls up to top bar */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 100 1.2"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none md:hidden absolute inset-x-0 bottom-[99.4%] h-[220%] w-full"
+                >
+                  <image href="/images/hero-2-stove.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
+                </svg>
+
+                {/* Mobile-only seamless bottom extension: stretches exact vertical fluted wood base to bottom edge */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 92 100 8"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%] w-full"
+                >
+                  <image href="/images/hero-2-stove.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
+                </svg>
+                {/* Gentle warm scrim on mobile bottom wood extension for crisp cream headline contrast */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(58,36,18,0.08) 0%, rgba(44,26,12,0.34) 55%, rgba(34,20,9,0.46) 100%)',
+                  }}
+                />
+
                 <img
                   src="/images/hero-2-stove.jpg"
                   alt="Three-burner matte black glass and brass gas stove with live electric-blue flames"
-                  className="h-full w-full object-cover"
+                  className="relative h-full w-full object-cover"
                 />
 
                 {/* Pulsing electric-blue flame glow locked to left & right burners */}
@@ -424,7 +453,49 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* ============================================================== */}
             <div ref={frame2WrapRef} className="absolute inset-0 will-change-transform">
               {/* Responsive 16:9 canvas keeps every pixel locked & uncropped on mobile */}
-              <div className="hero-stage-canvas overflow-hidden">
+              <div className="hero-stage-canvas">
+                {/* Mobile-only seamless top white/cream cupboard extension (matching cabinet seams cleanly) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none md:hidden absolute inset-x-0 bottom-[99.4%] h-[220%] w-full"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, #dbd5ca 0%, #e4dfd5 68%, #ebe6dc 100%)',
+                  }}
+                >
+                  {/* Matching subtle upper cabinet vertical door dividers aligned with Frame 2 */}
+                  <span className="absolute inset-y-0 left-[28.2%] w-[1px] bg-[#b5ae9f]/55" />
+                  <span className="absolute inset-y-0 left-[49.9%] w-[1px] bg-[#9b9485]/45" />
+                  <span className="absolute inset-y-0 left-[71.8%] w-[1px] bg-[#b5ae9f]/55" />
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-10"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(22,33,62,0) 0%, rgba(22,33,62,0.06) 100%)',
+                    }}
+                  />
+                </div>
+
+                {/* Mobile-only seamless bottom fluted warm-oak cupboard extension to bottom edge */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 92 100 8"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%] w-full"
+                >
+                  <image href="/images/hero-4-stove-only.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
+                </svg>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(58,36,18,0.08) 0%, rgba(44,26,12,0.34) 55%, rgba(34,20,9,0.46) 100%)',
+                  }}
+                />
+
+                {/* Inner clipped box keeps swooping side appliances neatly bounded without clipping top/bottom extensions */}
+                <div className="relative h-full w-full overflow-hidden">
                 {/* Clean base plate: open cabinets, sunlit wall, real marble + center stove, cooker & copper pan (full handle!) */}
                 <img
                   ref={frame2BaseRef}
@@ -495,6 +566,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     />
                   ))}
                 </div>
+                </div>
               </div>
             </div>
 
@@ -504,10 +576,38 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* ============================================================== */}
             <div ref={frame3WrapRef} className="absolute inset-0 will-change-transform">
               <div className="hero-stage-canvas">
+                {/* Mobile-only seamless top wall extension (pure blue wall above open cabinets) */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 100 2"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none md:hidden absolute inset-x-0 bottom-[99.4%] h-[220%] w-full"
+                >
+                  <image href="/images/hero-3-cabinets-open.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
+                </svg>
+
+                {/* Mobile-only seamless bottom extension (extends cream side doors & fluted oak drawers) */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 92 100 8"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%] w-full"
+                >
+                  <image href="/images/hero-3-cabinets-open.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
+                </svg>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(58,36,18,0.06) 0%, rgba(44,26,12,0.28) 65%, rgba(34,20,9,0.38) 100%)',
+                  }}
+                />
+
                 <img
                   src="/images/hero-3-cabinets-open.jpg"
                   alt="Kitchen cabinets swung open revealing colorful kettle, sandwich maker, mixer grinder, toaster, pressure cooker, and brass cutlery"
-                  className="h-full w-full object-cover"
+                  className="relative h-full w-full object-cover"
                 />
 
                 {/* Recipe sticky notes taped directly onto the open cream cabinet doors */}
@@ -711,8 +811,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               className="md:hidden absolute top-[78.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center will-change-transform"
             >
               <h1
-                className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
-                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
+                className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#fffaf0]"
+                style={{ textShadow: '0 3px 18px rgba(42, 24, 10, 0.58)' }}
               >
                 Before everything,{' '}
                 <span className="italic whitespace-nowrap">the flame.</span>
@@ -745,8 +845,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             className="pointer-events-none md:hidden absolute top-[80.5%] left-1/2 z-20 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
           >
             <p
-              className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#8b3e1b]"
-              style={{ textShadow: '0 4px 18px rgba(226, 235, 247, 0.92)' }}
+              className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#fffaf0]"
+              style={{ textShadow: '0 3px 18px rgba(42, 24, 10, 0.58)' }}
             >
               {FRAME2_TYPEWRITER_WORDS.map((word, idx) => (
                 <span
