@@ -685,20 +685,20 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Mobile-only frosted black glass numeric quantifier (matches reference video) */}
+            {/* Mobile-only transparent frosted glass numeric quantifier with black serif text */}
             <div
               ref={mobileQuantifierRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[19%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+              className="md:hidden absolute top-[20%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
             >
               <div
-                className="flex flex-col items-center justify-center rounded-[20px] border border-white/25 bg-[#0b0b0b]/78 px-7 py-4 text-center backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.24)]"
+                className="flex flex-col items-center justify-center rounded-[20px] border border-white/65 bg-white/20 px-7 py-4 text-center backdrop-blur-md shadow-[0_8px_32px_rgba(22,33,62,0.08)]"
                 style={{ fontFamily: 'var(--font-quantifier)' }}
               >
-                <span className="tabular-nums text-[2.45rem] font-semibold leading-none tracking-[-0.02em] text-[#f7f2e8]">
+                <span className="tabular-nums text-[2.45rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
                   {legacyYears}+
                 </span>
-                <span className="mt-1.5 whitespace-nowrap text-[0.95rem] font-medium leading-snug tracking-[0.01em] text-[#f0e8da]/92">
+                <span className="mt-1.5 whitespace-nowrap text-[0.95rem] font-medium leading-snug tracking-[0.01em] text-[#1a1a1a]/90">
                   Years of Service and Legacy
                 </span>
               </div>
@@ -708,7 +708,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[73.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center will-change-transform"
+              className="md:hidden absolute top-[78.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center will-change-transform"
             >
               <h1
                 className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
@@ -742,7 +742,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           <div
             ref={mobileFrame2WordsWrapRef}
             style={{ opacity: 0 }}
-            className="pointer-events-none md:hidden absolute top-[76%] left-1/2 z-20 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
+            className="pointer-events-none md:hidden absolute top-[80.5%] left-1/2 z-20 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
           >
             <p
               className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#8b3e1b]"
