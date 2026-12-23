@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-marquee: "Marcellus", Georgia, "Times New Roman", serif;
+  --font-stamp: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-nav: "Anton", Impact, "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #d2dfef;
+    color: #16213e;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #d2dfef;
+  }
+}
+
+/* Soft powder-blue editorial studio cyclorama backdrop matching morrow.mp4 */
+.studio-backdrop {
+  background: radial-gradient(
+    ellipse 86% 78% at 48% 42%,
+    #e2ebf7 0%,
+    #d2dfef 52%,
+    #bdcde4 100%
+  );
+}
+
+/* Exact chunky rounded Fraunces display styling matching the video reference */
+.font-editorial {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+}
+
+/* Tactile butter-yellow 3D button matching Order / Add to order in morrow.mp4 */
+.btn-butter {
+  background: linear-gradient(180deg, #fce89a 0%, #f5cf5b 100%);
+  color: #16213e;
+  box-shadow:
+    0 3px 0 #d1a332,
+    0 8px 18px rgba(22, 33, 62, 0.14);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease;
+}
+
+.btn-butter:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 4px 0 #d1a332,
+    0 12px 24px rgba(22, 33, 62, 0.18);
+  filter: brightness(1.03);
+}
+
+.btn-butter:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #d1a332,
+    0 4px 10px rgba(22, 33, 62, 0.12);
+}
+
+/* Torn-edge cream paper recipe sticky note ticket */
+.recipe-ticket {
+  background: linear-gradient(180deg, #fffcf5 0%, #f8f1e1 100%);
+  box-shadow:
+    0 10px 24px rgba(22, 33, 62, 0.12),
+    0 2px 4px rgba(22, 33, 62, 0.06);
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 97%,
+    95% 100%, 89% 96%, 82% 100%, 75% 97%, 68% 100%,
+    60% 96%, 53% 100%, 46% 97%, 39% 100%, 31% 96%,
+    24% 100%, 16% 97%, 9% 100%, 4% 96%, 0% 99%
+  );
+}
+
+/* Soft rising ambient steam wisps over the stove/kettle */
+@keyframes steamDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.85);
+  }
+  30% {
+    opacity: 0.48;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-12px, -78px, 0) scale(1.38);
+  }
+}
+
+.steam-wisp {
+  animation: steamDrift 4.2s ease-in-out infinite;
+}
+
+/* Subtle blue flame pulse glow synced over gas stove beat */
+@keyframes flameGlowPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+
+.flame-glow-pulse {
+  animation: flameGlowPulse 1.6s ease-in-out infinite;
+}
+
+/* Subtle gentle swing for pinned recipe tickets */
+@keyframes ticketSway {
+  0%, 100% {
+    transform: rotate(-0.7deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+.ticket-sway {
+  transform-origin: top center;
+  animation: ticketSway 5.5s ease-in-out infinite;
+}
+
+/* Perspective-locked recipe sticky notes stuck to the open Frame 3 cabinet doors */
+.door-sticky-note {
+  transform: var(--note-transform);
+  transform-origin: center center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.door-sticky-note:hover,
+.door-sticky-note:focus-visible {
+  transform: perspective(600px) rotateY(0deg) rotateZ(0deg) scale(1.32);
+  box-shadow: 0 18px 34px rgba(22, 33, 62, 0.28);
+}
+
+/* Exact Casa Momo incised Roman serif font for footer scrolling wordmark */
+.font-marquee {
+  font-family: var(--font-marquee);
+}
+
+/* Seamless infinite horizontal marquee for footer wordmark */
+@keyframes footerMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.footer-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: footerMarquee 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-marquee-track {
+    animation: none;
+  }
+}
+
+/* Seamless infinite horizontal marquee for customer reviews in BurnTransition */
+@keyframes reviewsMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.reviews-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: reviewsMarquee 38s linear infinite;
+}
+
+.reviews-marquee-wrap:hover .reviews-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews-marquee-track {
+    animation: none;
+  }
+}
+
+/* Vertical slot-roll link hover matching casamomo-df113e.mp4 */
+.footer-roll-link {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1.24em;
+  line-height: 1.24em;
+  vertical-align: top;
+}
+
+.footer-roll-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-roll-inner > span {
+  display: block;
+  height: 1.24em;
+  line-height: 1.24em;
+}
+
+.footer-roll-link:hover .footer-roll-inner,
+.footer-roll-link:focus-visible .footer-roll-inner {
+  transform: translateY(-50%);
+}

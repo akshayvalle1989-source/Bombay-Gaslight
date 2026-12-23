@@ -1,0 +1,676 @@
+import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArrowDown } from 'lucide-react'
+import { RECIPE_NOTES, type RecipeNote } from '../data/products'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export interface HeroStoryboardHandle {
+  replay: () => void
+  jumpToRecipes: () => void
+  jumpToStage: (stageIndex: number) => void
+}
+
+interface HeroStoryboardProps {
+  onShopClick: () => void
+  onAddRecipeBundle: (bundleIds: string[], title: string) => void
+}
+
+const STAGE_META = [
+  { id: 'stove', label: 'Blue flame', accent: '#38bdf8', progress: 0.0 },
+  { id: 'spread', label: 'The spread', accent: '#dc5042', progress: 0.56 },
+  { id: 'cabinets', label: 'Gaslight', accent: '#f4cf5d', progress: 0.94 },
+]
+
+export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardProps>(
+  function HeroStoryboard({ onShopClick, onAddRecipeBundle }, ref) {
+    const [activeStage, setActiveStage] = useState(0)
+    const [addedTicket, setAddedTicket] = useState<string | null>(null)
+
+    const trackRef = useRef<HTMLElement>(null)
+    const parallaxRef = useRef<HTMLDivElement>(null)
+    const scrollProgressRef = useRef<HTMLDivElement>(null)
+
+    // Stage layers
+    const frame1WrapRef = useRef<HTMLDivElement>(null)
+    const frame2WrapRef = useRef<HTMLDivElement>(null)
+    const frame2BaseRef = useRef<HTMLImageElement>(null)
+    const frame2LeftWingRef = useRef<HTMLDivElement>(null)
+    const frame2RightWingRef = useRef<HTMLDivElement>(null)
+    const frame2FullLockRef = useRef<HTMLImageElement>(null)
+    const frame2SteamRef = useRef<HTMLDivElement>(null)
+    const frame3WrapRef = useRef<HTMLDivElement>(null)
+
+    // Typography & UI refs
+    const frame1CopyRef = useRef<HTMLDivElement>(null)
+    const frame1HintRef = useRef<HTMLDivElement>(null)
+    const ticketsRailRef = useRef<HTMLDivElement>(null)
+    const doorNotesRef = useRef<HTMLDivElement>(null)
+    const frame3CopyRef = useRef<HTMLDivElement>(null)
+    const frame3SubRef = useRef<HTMLDivElement>(null)
+
+    // Subtle real-time 2.5D mouse parallax across the whole viewport
+    useEffect(() => {
+      const el = parallaxRef.current
+      if (!el) return
+
+      const qx = gsap.quickTo(el, 'x', { duration: 0.85, ease: 'power3.out' })
+      const qy = gsap.quickTo(el, 'y', { duration: 0.85, ease: 'power3.out' })
+
+      const handleMove = (e: PointerEvent) => {
+        const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
+        const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1
+        qx(-nx * 10)
+        qy(-ny * 6)
+      }
+      const handleLeave = () => {
+        qx(0)
+        qy(0)
+      }
+
+      window.addEventListener('pointermove', handleMove, { passive: true })
+      window.addEventListener('pointerleave', handleLeave)
+      return () => {
+        window.removeEventListener('pointermove', handleMove)
+        window.removeEventListener('pointerleave', handleLeave)
+      }
+    }, [])
+
+    // Master interactive scroll-driven GSAP ScrollTrigger choreography
+    useEffect(() => {
+      const track = trackRef.current
+      if (!track) return
+
+      const ctx = gsap.context(() => {
+        /* ---------------------- Initial Start State ---------------------- */
+        gsap.set(frame1WrapRef.current, { opacity: 1, scale: 1 })
+        gsap.set(frame2WrapRef.current, { opacity: 0, scale: 1.0, yPercent: 0 })
+        gsap.set(frame2BaseRef.current, { opacity: 1 })
+        // Left appliances (kettle, mixer grinder, brass lantern) staged off-screen LEFT
+        gsap.set(frame2LeftWingRef.current, { xPercent: -38, opacity: 0 })
+        // Right appliances (sandwich maker, toaster, cutlery crock, spice canisters) staged off-screen RIGHT
+        gsap.set(frame2RightWingRef.current, { xPercent: 38, opacity: 0 })
+        // Final full seamless lock image (zero feathering seams once both sides land!)
+        gsap.set(frame2FullLockRef.current, { opacity: 0 })
+        gsap.set(frame2SteamRef.current, { opacity: 0 })
+        // Frame 3 staged zoomed-in for true camera dolly zoom-out
+        gsap.set(frame3WrapRef.current, { opacity: 0, scale: 1.32 })
+
+        // Sticky notes staged off-screen TOP, horizontally dead-center between both cabinets
+        gsap.set(ticketsRailRef.current, { y: '-140%', opacity: 0, pointerEvents: 'none' })
+
+        gsap.set(frame1CopyRef.current, { opacity: 1, y: 0 })
+        gsap.set(frame1HintRef.current, { opacity: 1, y: 0 })
+        gsap.set(doorNotesRef.current, { opacity: 0, pointerEvents: 'none' })
+        gsap.set(frame3CopyRef.current, { opacity: 0, y: 26, scale: 0.96 })
+        gsap.set(frame3SubRef.current, { opacity: 0, y: 18, pointerEvents: 'none' })
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: track,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.68,
+            onUpdate: (self) => {
+              const p = self.progress
+              if (scrollProgressRef.current) {
+                scrollProgressRef.current.style.transform = `scaleX(${p})`
+              }
+              if (p < 0.20) setActiveStage(0)
+              else if (p < 0.72) setActiveStage(1)
+              else setActiveStage(2)
+            },
+          },
+        })
+
+        /* ================================================================== */
+        /* [0 → 18] FRAME 1: "Blue flame first." → reveal Frame 2 bare center */
+        /* ================================================================== */
+        tl.to(frame1HintRef.current, { opacity: 0, y: -12, duration: 5, ease: 'power1.in' }, 1)
+        tl.to(frame1CopyRef.current, { opacity: 0, y: -26, duration: 10, ease: 'power2.in' }, 7)
+
+        // Smooth transition into Frame 2 base (center stove + open upper cabinets, NO side appliances yet, NO text tag!)
+        tl.to(frame2WrapRef.current, { opacity: 1, duration: 12, ease: 'power2.inOut' }, 8)
+        tl.to(frame1WrapRef.current, { opacity: 0, scale: 0.985, duration: 11, ease: 'power2.inOut' }, 10)
+
+        /* ================================================================== */
+        /* [19 → 39] LEFT WING ARRIVES FROM LEFT (kettle, mixer, lantern)     */
+        /* ================================================================== */
+        tl.to(
+          frame2LeftWingRef.current,
+          { opacity: 1, duration: 5, ease: 'power1.out' },
+          19
+        )
+        tl.to(
+          frame2LeftWingRef.current,
+          { xPercent: 0, duration: 20, ease: 'power3.out' },
+          19
+        )
+
+        /* ================================================================== */
+        /* [39 → 59] RIGHT WING ARRIVES FROM RIGHT + STICKY NOTES FROM TOP    */
+        /*           into the EXACT MIDDLE between both upper cabinets!       */
+        /* ================================================================== */
+        tl.to(
+          frame2RightWingRef.current,
+          { opacity: 1, duration: 5, ease: 'power1.out' },
+          38
+        )
+        tl.to(
+          frame2RightWingRef.current,
+          { xPercent: 0, duration: 20, ease: 'power3.out' },
+          38
+        )
+
+        // Sticky notes drop straight down from off-screen top at the exact same time!
+        tl.to(
+          ticketsRailRef.current,
+          { opacity: 1, duration: 5, ease: 'power1.out' },
+          38
+        )
+        tl.to(
+          ticketsRailRef.current,
+          { y: '0%', pointerEvents: 'auto', duration: 20, ease: 'power3.out' },
+          38
+        )
+
+        // Seamless full-frame photographic lock & live steam once both wings land cleanly
+        tl.to(frame2FullLockRef.current, { opacity: 1, duration: 7, ease: 'power2.out' }, 54)
+        tl.to(frame2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 54)
+
+        // Brief composed hold [61 → 67] with zero text tag over Frame 2!
+        tl.to(frame2WrapRef.current, { scale: 1.02, duration: 6, ease: 'none' }, 61)
+
+        /* ================================================================== */
+        /* [67 → 85] SAME CAMERA DOLLY ZOOM-OUT → FRAME 3                     */
+        /*           ("Gaslight your indecisions away." replaces Open doors!) */
+        /* ================================================================== */
+        // Retract top floating sticky notes cleanly so Frame 3 shows them taped to the doors instead
+        tl.to(
+          ticketsRailRef.current,
+          { y: '-125%', opacity: 0, pointerEvents: 'none', duration: 10, ease: 'power2.in' },
+          64
+        )
+
+        // True camera dolly zoom-out: Frame 2 recedes away, Frame 3 pulls out from close-up
+        tl.to(
+          frame2WrapRef.current,
+          { scale: 0.78, opacity: 0, yPercent: 3, duration: 17, ease: 'power2.inOut' },
+          67
+        )
+        tl.to(
+          frame3WrapRef.current,
+          { opacity: 1, scale: 1.0, duration: 18, ease: 'power2.inOut' },
+          68
+        )
+        tl.to(
+          doorNotesRef.current,
+          { opacity: 1, pointerEvents: 'auto', duration: 8, ease: 'power2.out' },
+          74
+        )
+
+        // Frame 3 Headline: "Gaslight your indecisions away."
+        tl.to(
+          frame3CopyRef.current,
+          { opacity: 1, y: 0, scale: 1, duration: 11, ease: 'power3.out' },
+          76
+        )
+        tl.to(
+          frame3SubRef.current,
+          { opacity: 1, y: 0, pointerEvents: 'auto', duration: 9, ease: 'power2.out' },
+          80
+        )
+
+        // Calm hold [88 → 100] before scrolling naturally into the 6-item ShopGrid
+        tl.to({}, { duration: 12 }, 88)
+      }, track)
+
+      return () => ctx.revert()
+    }, [])
+
+    const scrollToProgress = (progress: number) => {
+      const track = trackRef.current
+      if (!track) return
+      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight)
+      window.scrollTo({ top: track.offsetTop + scrollable * progress, behavior: 'smooth' })
+    }
+
+    useImperativeHandle(ref, () => ({
+      replay: () => scrollToProgress(0),
+      jumpToRecipes: () => scrollToProgress(0.60),
+      jumpToStage: (stageIndex: number) => {
+        const meta = STAGE_META[Math.max(0, Math.min(STAGE_META.length - 1, stageIndex))]
+        scrollToProgress(meta.progress)
+      },
+    }))
+
+    const handleTicketClick = (note: RecipeNote) => {
+      onAddRecipeBundle(note.bundleIds, note.title)
+      setAddedTicket(note.number)
+      window.setTimeout(() => {
+        setAddedTicket((cur) => (cur === note.number ? null : cur))
+      }, 1300)
+    }
+
+    return (
+      <section
+        ref={trackRef}
+        id="home"
+        aria-label="Bombay Gaslight interactive scroll storyboard"
+        className="relative h-[440vh] w-full bg-[#d2dfef]"
+      >
+        {/* Pinned sticky full-viewport stage */}
+        <div className="studio-backdrop sticky top-0 h-[100svh] min-h-[600px] w-full overflow-hidden">
+          {/* Mouse-move 2.5D parallax wrapper */}
+          <div ref={parallaxRef} className="absolute inset-[-16px] will-change-transform">
+            {/* ============================================================== */}
+            {/* FRAME 1: Blue flame first (pure clean stove photo, no cutouts) */}
+            {/* ============================================================== */}
+            <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
+              <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                <img
+                  src="/images/hero-2-stove.jpg"
+                  alt="Three-burner matte black glass and brass gas stove with live electric-blue flames"
+                  className="h-full w-full object-cover"
+                />
+
+                {/* Pulsing electric-blue flame glow locked to left & right burners */}
+                <div
+                  aria-hidden="true"
+                  className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+                  style={{
+                    left: '36.2%',
+                    top: '67.5%',
+                    width: '13%',
+                    height: '12%',
+                    background:
+                      'radial-gradient(ellipse at center, rgba(56,189,248,0.52) 0%, rgba(14,165,233,0.10) 60%, rgba(56,189,248,0) 80%)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+                  style={{
+                    left: '63.8%',
+                    top: '67.5%',
+                    width: '13%',
+                    height: '12%',
+                    animationDelay: '0.45s',
+                    background:
+                      'radial-gradient(ellipse at center, rgba(56,189,248,0.52) 0%, rgba(14,165,233,0.10) 60%, rgba(56,189,248,0) 80%)',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* ============================================================== */}
+            {/* FRAME 2: Clean pixel-locked stove-only base + PURE TRANSPARENT */}
+            {/* difference-keyed Left & Right appliance swoops (ZERO boxes!)   */}
+            {/* ============================================================== */}
+            <div ref={frame2WrapRef} className="absolute inset-0 will-change-transform">
+              {/* Aspect-locked 16:9 canvas keeps every pixel locked to exact real-world position */}
+              <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 overflow-hidden">
+                {/* Clean base plate: open cabinets, sunlit wall, real marble + center stove, cooker & copper pan (full handle!) */}
+                <img
+                  ref={frame2BaseRef}
+                  src="/images/hero-4-stove-only.jpg"
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+
+                {/* LEFT APPLIANCES (pure transparent cutout — zero boxes, zero halos!): Kettle, Mixer Grinder + Jars & Brass Lantern */}
+                <div
+                  ref={frame2LeftWingRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 will-change-transform"
+                  style={{
+                    filter: 'drop-shadow(0 12px 18px rgba(22, 33, 62, 0.14))',
+                  }}
+                >
+                  <img
+                    src="/images/layer-left-appliances.png"
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* RIGHT APPLIANCES (pure transparent cutout — zero boxes, zero halos!): Sandwich Maker, Toaster, Cutlery & Canisters */}
+                <div
+                  ref={frame2RightWingRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 will-change-transform"
+                  style={{
+                    filter: 'drop-shadow(0 12px 18px rgba(22, 33, 62, 0.14))',
+                  }}
+                >
+                  <img
+                    src="/images/layer-right-appliances.png"
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* Final full-resolution seamless lock once both swoops land (restores full natural shadows!) */}
+                <img
+                  ref={frame2FullLockRef}
+                  src="/images/hero-4-full-spread.jpg"
+                  alt="Abundant colorful luxury kitchen counter fully styled with kettle, sandwich maker, mixer grinder, pressure cooker, cutlery, and gas stove"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                />
+
+                {/* Subtle continuous steam wisps above stove & copper pan */}
+                <div ref={frame2SteamRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+                  {[
+                    { left: '41%', top: '34%', delay: '0s', w: '6%', h: '18%' },
+                    { left: '57%', top: '36%', delay: '1.3s', w: '7%', h: '20%' },
+                    { left: '49%', top: '33%', delay: '2.4s', w: '5%', h: '16%' },
+                  ].map((w, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        left: w.left,
+                        top: w.top,
+                        width: w.w,
+                        height: w.h,
+                        animationDelay: w.delay,
+                        background:
+                          'radial-gradient(ellipse at center, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 70%)',
+                      }}
+                      className="steam-wisp absolute rounded-full blur-xl"
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* ============================================================== */}
+            {/* FRAME 3: Same camera dolly zoom-out → Wide open cabinets       */}
+            {/*          with the 3 recipe sticky notes stuck to the doors!    */}
+            {/* ============================================================== */}
+            <div ref={frame3WrapRef} className="absolute inset-0 will-change-transform">
+              <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                <img
+                  src="/images/hero-3-cabinets-open.jpg"
+                  alt="Kitchen cabinets swung open revealing colorful kettle, sandwich maker, mixer grinder, toaster, pressure cooker, and brass cutlery"
+                  className="h-full w-full object-cover"
+                />
+
+                {/* Recipe sticky notes taped directly onto the open cream cabinet doors */}
+                <div
+                  ref={doorNotesRef}
+                  aria-label="Recipe notes stuck to cabinet doors"
+                  className="pointer-events-none absolute inset-0"
+                >
+                  {[
+                    {
+                      note: RECIPE_NOTES[0],
+                      left: '10.6%',
+                      top: '21.5%',
+                      perspectiveTransform: 'perspective(540px) rotateY(32deg) rotateZ(-2.5deg)',
+                      tapeRotate: '-6deg',
+                    },
+                    {
+                      note: RECIPE_NOTES[1],
+                      left: '10.6%',
+                      top: '53.5%',
+                      perspectiveTransform: 'perspective(540px) rotateY(32deg) rotateZ(2deg)',
+                      tapeRotate: '5deg',
+                    },
+                    {
+                      note: RECIPE_NOTES[2],
+                      left: '89.2%',
+                      top: '45%',
+                      perspectiveTransform: 'perspective(540px) rotateY(-32deg) rotateZ(-2deg)',
+                      tapeRotate: '-4deg',
+                    },
+                  ].map(({ note, left, top, perspectiveTransform, tapeRotate }) => {
+                    const isAdded = addedTicket === note.number
+                    return (
+                      <div
+                        key={`door-${note.number}`}
+                        style={{ left, top }}
+                        className="absolute w-[6.8%] min-w-[66px] max-w-[104px] -translate-x-1/2 -translate-y-1/2"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleTicketClick(note)}
+                          style={
+                            {
+                              '--note-transform': perspectiveTransform,
+                            } as React.CSSProperties
+                          }
+                          className="recipe-ticket door-sticky-note group relative block w-full cursor-pointer px-[7%] pt-[12%] pb-[13%] text-left shadow-[0_6px_14px_rgba(22,33,62,0.22)] hover:z-40 focus-visible:z-40 focus-visible:outline-none"
+                        >
+                          {/* Translucent masking tape strip holding note to cabinet door */}
+                          <span
+                            aria-hidden="true"
+                            style={{ transform: `translateX(-50%) rotate(${tapeRotate})` }}
+                            className="pointer-events-none absolute -top-[6px] left-1/2 h-[10px] w-[48%] rounded-[1px] bg-[#efe1bb]/85 shadow-[0_1px_2px_rgba(22,33,62,0.16)]"
+                          />
+
+                          <div className="flex items-center justify-between border-b border-dashed border-[#16213e]/18 pb-0.5 text-[7px] font-bold tracking-[0.03em] lg:text-[8px]">
+                            <span className="text-[#4a5a78]">No.</span>
+                            <span className="text-[#c54b35]">{note.number}</span>
+                          </div>
+
+                          <p className="font-hand mt-1 text-[11.5px] leading-[1.02] font-bold text-[#1d2d4e] lg:text-[13.5px]">
+                            {note.title}
+                          </p>
+
+                          <div className="mt-1 space-y-0.5 font-hand text-[9px] leading-[1.05] text-[#354668] lg:text-[10.5px]">
+                            {note.lines.map((line) => (
+                              <p key={line}>{line}</p>
+                            ))}
+                          </div>
+
+                          <div className="mt-1.5 flex items-center justify-between border-t border-dashed border-[#16213e]/16 pt-1 text-[7.5px] lg:text-[8.5px]">
+                            <span className="font-bold text-[#16213e] group-hover:text-[#8b3e1b]">
+                              {isAdded ? 'Added ✓' : 'Add pair'}
+                            </span>
+                            <span className="font-semibold text-[#4a5a78]">
+                              {note.priceLabel}
+                            </span>
+                          </div>
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Gentle readability scrim so bright studio photos stay vibrant */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(210,223,239,0.22) 0%, rgba(210,223,239,0.0) 45%, rgba(210,223,239,0.28) 100%)',
+            }}
+          />
+
+          {/* ================================================================ */}
+          {/* Pinned Recipe Sticky Notes Rail — DEAD-CENTER between cabinets!  */}
+          {/* Arrives straight down from TOP at the exact same scroll beat     */}
+          {/* as the right-side appliances!                                    */}
+          {/* ================================================================ */}
+          <div
+            ref={ticketsRailRef}
+            aria-label="Pinned recipe sticky notes"
+            className="absolute top-[74px] sm:top-[82px] left-1/2 -translate-x-1/2 z-30 will-change-transform"
+          >
+            <div className="mx-auto h-[6px] w-[238px] sm:w-[378px] rounded-full bg-gradient-to-b from-[#f0f3f7] via-[#cbd2dc] to-[#98a2b3] shadow-[0_3px_8px_rgba(22,33,62,0.18)]" />
+
+            <div className="flex items-start justify-center gap-2.5 sm:gap-3.5 px-2 -mt-[1px]">
+              {RECIPE_NOTES.map((note, idx) => {
+                const isAdded = addedTicket === note.number
+                return (
+                  <button
+                    key={note.number}
+                    type="button"
+                    onClick={() => handleTicketClick(note)}
+                    style={{
+                      transform: `rotate(${note.rotation})`,
+                      animationDelay: `${idx * 0.65}s`,
+                    }}
+                    className={[
+                      'recipe-ticket ticket-sway group w-[96px] sm:w-[112px] cursor-pointer px-2.5 pt-2.5 pb-3 text-left transition-transform duration-200 hover:-translate-y-1 hover:z-10',
+                      idx === 2 ? 'hidden sm:block' : 'block',
+                    ].join(' ')}
+                  >
+                    <div className="flex items-center justify-between border-b border-dashed border-[#16213e]/18 pb-1 text-[9px] font-bold tracking-[0.04em]">
+                      <span className="text-[#4a5a78]">Recipe</span>
+                      <span className="text-[#c54b35]">{note.number}</span>
+                    </div>
+
+                    <p className="font-hand mt-1.5 text-[15.5px] sm:text-[17px] leading-[1.06] font-bold text-[#1d2d4e]">
+                      {note.title}
+                    </p>
+
+                    <div className="mt-1.5 space-y-0.5 font-hand text-[12px] sm:text-[13px] leading-tight text-[#354668]">
+                      {note.lines.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between border-t border-dashed border-[#16213e]/16 pt-1.5">
+                      <span className="text-[9.5px] font-bold text-[#16213e] group-hover:text-[#8b3e1b]">
+                        {isAdded ? 'Added ✓' : 'Add pair'}
+                      </span>
+                      <span className="text-[9px] font-semibold text-[#4a5a78]">
+                        {note.priceLabel}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* ================================================================ */}
+          {/* FRAME 1 Copy Overlay ("Before everything, the flame.")           */}
+          {/* ================================================================ */}
+          <div
+            ref={frame1CopyRef}
+            className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-22 pb-12 sm:px-8 sm:pt-24 sm:pb-14 will-change-transform"
+          >
+            {/* Centered directly in the open wall band above the stove burners */}
+            <div className="absolute top-[44%] left-1/2 w-full max-w-[1280px] -translate-x-1/2 -translate-y-1/2 px-5 text-center sm:px-8">
+              <h1
+                className="font-editorial text-[clamp(2.25rem,4.3vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
+                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.9)' }}
+              >
+                Before everything,{' '}
+                <span className="italic">the flame.</span>
+              </h1>
+            </div>
+
+            <div className="flex flex-col items-end self-end text-right max-w-xs">
+              <p className="rounded-xl bg-[#e6eef8]/80 px-3.5 py-2 text-[13px] sm:text-[13.5px] font-medium leading-snug text-[#16213e] backdrop-blur-sm">
+                Three forged brass burners meet toughened obsidian glass—instant heat, crisp control.
+              </p>
+            </div>
+          </div>
+
+          {/* Frame 1 gentle scroll prompt */}
+          <div
+            ref={frame1HintRef}
+            className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-[#16213e]/12 bg-[#edf3fb]/82 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.11em] text-[#16213e] backdrop-blur-md shadow-sm"
+          >
+            <span>Scroll to build</span>
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#8b3e1b]" />
+          </div>
+
+          {/* ================================================================ */}
+          {/* FRAME 3 Copy Overlay: "Gaslight your indecisions away."          */}
+          {/* (replaces "Open every door.")                                    */}
+          {/* ================================================================ */}
+          <div className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-22 pb-10 sm:px-8 sm:pb-12">
+            <div
+              ref={frame3CopyRef}
+              className="mb-auto mt-auto pt-36 sm:pt-32 flex justify-center text-center will-change-transform"
+            >
+              <h1
+                className="font-editorial max-w-4xl text-[2.7rem] leading-[0.94] font-black tracking-[-0.03em] text-[#8b3e1b] sm:text-[4.6rem] lg:text-[5.8rem]"
+                style={{
+                  textShadow:
+                    '0 6px 28px rgba(238, 244, 252, 0.96), 0 0 18px rgba(238, 244, 252, 0.85)',
+                }}
+              >
+                Gaslight your
+                <br />
+                <span className="italic">indecisions</span> away.
+              </h1>
+            </div>
+
+            <div
+              ref={frame3SubRef}
+              className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between will-change-transform"
+            >
+              <p className="max-w-sm rounded-xl bg-[#e6eef8]/84 px-3.5 py-2 text-[13px] font-medium text-[#16213e] backdrop-blur-sm">
+                Kettle, sandwich maker, mixer grinder, toaster, cooker &amp; gold cutlery—ready to show off.
+              </p>
+              <button
+                type="button"
+                onClick={onShopClick}
+                className="btn-butter pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-bold"
+              >
+                <span>Shop all six</span>
+                <ArrowDown className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Right-side clickable vertical 3-step stack indicator */}
+          <div
+            aria-label="Interactive storyboard steps"
+            className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-3"
+          >
+            {STAGE_META.map((stage, idx) => {
+              const active = idx === activeStage
+              const passed = idx <= activeStage
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  onClick={() => scrollToProgress(stage.progress)}
+                  title={stage.label}
+                  aria-label={`Scroll to ${stage.label}`}
+                  className="group flex cursor-pointer items-center gap-2 py-0.5"
+                >
+                  <span className="hidden rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-[#16213e] opacity-0 shadow-xs backdrop-blur-sm transition-opacity group-hover:opacity-100 md:inline">
+                    {stage.label}
+                  </span>
+                  <span
+                    style={{
+                      backgroundColor: passed ? stage.accent : 'rgba(22,33,62,0.18)',
+                      borderColor: active ? '#16213e' : 'rgba(22,33,62,0.2)',
+                    }}
+                    className={[
+                      'block rounded-full border transition-all duration-300',
+                      active ? 'h-[11px] w-7 shadow-sm' : 'h-[7px] w-6 group-hover:w-7',
+                    ].join(' ')}
+                  />
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Smooth bottom scroll-progress hairline */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 bottom-0 left-0 z-30 h-[3px] bg-[#16213e]/10"
+          >
+            <div
+              ref={scrollProgressRef}
+              className="h-full origin-left bg-[#8b3e1b]/85"
+              style={{ transform: 'scaleX(0)' }}
+            />
+          </div>
+        </div>
+      </section>
+    )
+  }
+)
