@@ -91,8 +91,8 @@ export function AboutSection() {
         const endW = 100
         const w = startW + (endW - startW) * expandP
 
-        const startH = isMobile ? 54 : 74
-        const endH = isMobile ? 86 : 100
+        const startH = isMobile ? 52 : 74
+        const endH = isMobile ? 76 : 100
         const h = startH + (endH - startH) * expandP
 
         const startTopRadius = isMobile ? 72 : 185
@@ -109,8 +109,9 @@ export function AboutSection() {
         archFrame.style.borderBottomRightRadius = '0px'
         archFrame.style.transform = `translate3d(0, ${translateY}vh, 0)`
 
-        // Subtle inner photographic scale parallax (bombay-gas-light.jpg has zero white borders!)
-        const imgScale = (isMobile ? 1.04 : 1.08) - (isMobile ? 0.04 : 0.06) * expandP
+        // Subtle inner photographic scale parallax; clears about-image-2.png's torn paper
+        // borders (~8.6% top/bottom, ~6% sides) cleanly on both mobile and desktop.
+        const imgScale = (isMobile ? 1.24 : 1.28) - (isMobile ? 0.04 : 0.05) * expandP
         archImg.style.transform = `scale(${imgScale})`
 
         // Fade in bottom-right pill tags near full-bleed (matching Loft N°3 / Living Room in reference)
@@ -241,12 +242,12 @@ export function AboutSection() {
         </div>
       </div>
 
-      {/* Scroll-Driven Color Shift (#0f1103 -> #feeeca) + Arch-to-Full-Bleed bombay-gas-light.jpg */}
+      {/* Scroll-Driven Color Shift (#0f1103 -> #feeeca) + Arch-to-Full-Bleed about-image-2.png */}
       <div
         ref={revealTrackRef}
         className="relative w-full h-[185vh] md:h-[210vh]"
       >
-        <div className="sticky top-0 flex h-[100svh] w-full items-end justify-center overflow-hidden">
+        <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden md:items-end">
           <div
             ref={archFrameRef}
             className="relative overflow-hidden shadow-[0_28px_80px_rgba(15,17,3,0.18)] will-change-[width,height,border-radius,transform]"
@@ -259,12 +260,12 @@ export function AboutSection() {
           >
             <img
               ref={archImgRef}
-              src="/images/bombay-gas-light.jpg"
+              src="/images/about-image-2.png"
               alt="Bombay Gaslight Stores flagship storefront in Visakhapatnam"
-              loading="lazy"
+              loading="eager"
               decoding="async"
-              className="block h-full w-full object-cover object-[center_48%] will-change-transform"
-              style={{ transform: 'scale(1.06)' }}
+              className="block h-full w-full object-cover object-[center_51%] will-change-transform"
+              style={{ transform: 'scale(1.28)' }}
             />
 
             {/* Subtle bottom vignette so pill tags always read razor-sharp */}

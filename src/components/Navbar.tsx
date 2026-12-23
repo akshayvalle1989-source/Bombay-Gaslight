@@ -19,6 +19,7 @@ interface NavItem {
   ariaLabel: string
   image: string
   imageAlt: string
+  imageScale?: number
   action: () => void
 }
 
@@ -187,8 +188,9 @@ export function Navbar({
         id: 'about',
         lines: ['ABOUT'],
         ariaLabel: 'About',
-        image: '/images/bombay-gas-light.jpg',
+        image: '/images/about-image-2.png',
         imageAlt: 'Heritage storefront of Bombay Gaslight Stores',
+        imageScale: 1.24,
         action: onJumpToAbout,
       },
       {
@@ -765,6 +767,7 @@ export function Navbar({
             <div className="absolute inset-y-0 right-0 w-[52%]">
               {navItems.map((item) => {
                 const isActive = activeImageId === item.id
+                const baseScale = item.imageScale ?? 1
                 return (
                   <img
                     key={item.id}
@@ -773,7 +776,9 @@ export function Navbar({
                     className="absolute inset-0 h-full w-full object-cover object-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     style={{
                       opacity: isActive ? 1 : 0,
-                      transform: isActive ? 'scale(1)' : 'scale(1.045)',
+                      transform: isActive
+                        ? `scale(${baseScale})`
+                        : `scale(${baseScale + 0.045})`,
                     }}
                   />
                 )
