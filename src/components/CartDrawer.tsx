@@ -46,7 +46,7 @@ export function CartDrawer({
         aria-hidden={!open}
         onClick={onClose}
         className={[
-          'fixed inset-0 z-50 bg-[#16213e]/30 backdrop-blur-[3px] transition-opacity duration-300',
+          'fixed inset-0 z-[80] bg-[#16213e]/35 backdrop-blur-[3px] transition-opacity duration-300',
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
         ].join(' ')}
       />
@@ -55,7 +55,7 @@ export function CartDrawer({
         aria-label="Shopping cart"
         aria-hidden={!open}
         className={[
-          'fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col bg-[#eef3fa] text-[#16213e]',
+          'fixed top-0 right-0 z-[90] flex h-full w-full max-w-md flex-col bg-[#eef3fa] text-[#16213e]',
           'border-l border-[#16213e]/12 shadow-[-20px_0_60px_rgba(22,33,62,0.18)]',
           'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
           open ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none',

@@ -87,31 +87,30 @@ export function AboutSection() {
         // Arch-to-full-bleed geometry expansion (0.14..0.82)
         const expandP = smoothstep(clamp01((progress - 0.14) / 0.68))
 
-        const startW = isMobile ? 84 : 58
+        const startW = isMobile ? 92 : 58
         const endW = 100
         const w = startW + (endW - startW) * expandP
 
-        const startH = isMobile ? 64 : 74
-        const endH = 100
+        const startH = isMobile ? 54 : 74
+        const endH = isMobile ? 86 : 100
         const h = startH + (endH - startH) * expandP
 
-        const startTopRadius = isMobile ? 110 : 185
+        const startTopRadius = isMobile ? 72 : 185
         const radius = Math.max(0, startTopRadius * (1 - expandP))
 
         // Lift card slightly from bottom during entry before locking full-viewport
         const translateY = (1 - smoothstep(clamp01(progress / 0.22))) * 6
 
         archFrame.style.width = `${w}%`
-        archFrame.style.height = `${h}vh`
+        archFrame.style.height = `${h}svh`
         archFrame.style.borderTopLeftRadius = `${radius}px`
         archFrame.style.borderTopRightRadius = `${radius}px`
         archFrame.style.borderBottomLeftRadius = '0px'
         archFrame.style.borderBottomRightRadius = '0px'
         archFrame.style.transform = `translate3d(0, ${translateY}vh, 0)`
 
-        // Subtle inner photographic scale parallax; clears about-image-2.png's 8.6% top / 8.3% bottom
-        // deckle border cleanly at every aspect ratio (1.28 -> 1.23).
-        const imgScale = 1.28 - 0.05 * expandP
+        // Subtle inner photographic scale parallax (bombay-gas-light.jpg has zero white borders!)
+        const imgScale = (isMobile ? 1.04 : 1.08) - (isMobile ? 0.04 : 0.06) * expandP
         archImg.style.transform = `scale(${imgScale})`
 
         // Fade in bottom-right pill tags near full-bleed (matching Loft N°3 / Living Room in reference)
@@ -245,25 +244,27 @@ export function AboutSection() {
       {/* Scroll-Driven Color Shift (#0f1103 -> #feeeca) + Arch-to-Full-Bleed bombay-gas-light.jpg */}
       <div
         ref={revealTrackRef}
-        className="relative w-full h-[210vh]"
+        className="relative w-full h-[185vh] md:h-[210vh]"
       >
-        <div className="sticky top-0 flex h-screen w-full items-end justify-center overflow-hidden">
+        <div className="sticky top-0 flex h-[100svh] w-full items-end justify-center overflow-hidden">
           <div
             ref={archFrameRef}
             className="relative overflow-hidden shadow-[0_28px_80px_rgba(15,17,3,0.18)] will-change-[width,height,border-radius,transform]"
             style={{
               width: '58%',
-              height: '74vh',
+              height: '74svh',
               borderTopLeftRadius: '185px',
               borderTopRightRadius: '185px',
             }}
           >
             <img
               ref={archImgRef}
-              src="/images/about-image-2.png"
+              src="/images/bombay-gas-light.jpg"
               alt="Bombay Gaslight Stores flagship storefront in Visakhapatnam"
-              className="block h-full w-full object-cover object-[center_51%] will-change-transform"
-              style={{ transform: 'scale(1.28)' }}
+              loading="lazy"
+              decoding="async"
+              className="block h-full w-full object-cover object-[center_48%] will-change-transform"
+              style={{ transform: 'scale(1.06)' }}
             />
 
             {/* Subtle bottom vignette so pill tags always read razor-sharp */}

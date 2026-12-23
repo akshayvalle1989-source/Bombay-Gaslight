@@ -50,10 +50,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame3CopyRef = useRef<HTMLDivElement>(null)
     const frame3SubRef = useRef<HTMLDivElement>(null)
 
-    // Subtle real-time 2.5D mouse parallax across the whole viewport
+    // Subtle real-time 2.5D mouse parallax across the whole viewport (desktop fine pointer only)
     useEffect(() => {
       const el = parallaxRef.current
       if (!el) return
+      if (window.matchMedia('(pointer: coarse)').matches) return
 
       const qx = gsap.quickTo(el, 'x', { duration: 0.85, ease: 'power3.out' })
       const qy = gsap.quickTo(el, 'y', { duration: 0.85, ease: 'power3.out' })
@@ -258,17 +259,17 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         ref={trackRef}
         id="home"
         aria-label="Bombay Gaslight interactive scroll storyboard"
-        className="relative h-[440vh] w-full bg-[#d2dfef]"
+        className="relative h-[340vh] w-full bg-[#d2dfef] md:h-[440vh]"
       >
-        {/* Pinned sticky full-viewport stage */}
-        <div className="studio-backdrop sticky top-0 h-[100svh] min-h-[600px] w-full overflow-hidden">
+        {/* Pinned sticky full-viewport stage (sits cleanly below 42px mobile top bar) */}
+        <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-0 md:h-[100svh] md:min-h-[600px]">
           {/* Mouse-move 2.5D parallax wrapper */}
-          <div ref={parallaxRef} className="absolute inset-[-16px] will-change-transform">
+          <div ref={parallaxRef} className="absolute inset-0 will-change-transform md:inset-[-16px]">
             {/* ============================================================== */}
-            {/* FRAME 1: Blue flame first (pure clean stove photo, no cutouts) */}
+            {/* FRAME 1: Before everything, the flame.                         */}
             {/* ============================================================== */}
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
-              <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+              <div className="hero-stage-canvas">
                 <img
                   src="/images/hero-2-stove.jpg"
                   alt="Three-burner matte black glass and brass gas stove with live electric-blue flames"
@@ -309,8 +310,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* difference-keyed Left & Right appliance swoops (ZERO boxes!)   */}
             {/* ============================================================== */}
             <div ref={frame2WrapRef} className="absolute inset-0 will-change-transform">
-              {/* Aspect-locked 16:9 canvas keeps every pixel locked to exact real-world position */}
-              <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 overflow-hidden">
+              {/* Responsive 16:9 canvas keeps every pixel locked & uncropped on mobile */}
+              <div className="hero-stage-canvas overflow-hidden">
                 {/* Clean base plate: open cabinets, sunlit wall, real marble + center stove, cooker & copper pan (full handle!) */}
                 <img
                   ref={frame2BaseRef}
@@ -389,7 +390,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/*          with the 3 recipe sticky notes stuck to the doors!    */}
             {/* ============================================================== */}
             <div ref={frame3WrapRef} className="absolute inset-0 will-change-transform">
-              <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+              <div className="hero-stage-canvas">
                 <img
                   src="/images/hero-3-cabinets-open.jpg"
                   alt="Kitchen cabinets swung open revealing colorful kettle, sandwich maker, mixer grinder, toaster, pressure cooker, and brass cutlery"
@@ -430,7 +431,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                       <div
                         key={`door-${note.number}`}
                         style={{ left, top }}
-                        className="absolute w-[6.8%] min-w-[66px] max-w-[104px] -translate-x-1/2 -translate-y-1/2"
+                        className="absolute w-[6.9%] min-w-[30px] max-w-[104px] -translate-x-1/2 -translate-y-1/2"
                       >
                         <button
                           type="button"
@@ -440,37 +441,48 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               '--note-transform': perspectiveTransform,
                             } as React.CSSProperties
                           }
+                          aria-label={`Add ${note.title} recipe pair (${note.priceLabel})`}
                           className="recipe-ticket door-sticky-note group relative block w-full cursor-pointer px-[7%] pt-[12%] pb-[13%] text-left shadow-[0_6px_14px_rgba(22,33,62,0.22)] hover:z-40 focus-visible:z-40 focus-visible:outline-none"
                         >
                           {/* Translucent masking tape strip holding note to cabinet door */}
                           <span
                             aria-hidden="true"
                             style={{ transform: `translateX(-50%) rotate(${tapeRotate})` }}
-                            className="pointer-events-none absolute -top-[6px] left-1/2 h-[10px] w-[48%] rounded-[1px] bg-[#efe1bb]/85 shadow-[0_1px_2px_rgba(22,33,62,0.16)]"
+                            className="pointer-events-none absolute -top-[4px] left-1/2 h-[6px] w-[48%] rounded-[1px] bg-[#efe1bb]/85 shadow-[0_1px_2px_rgba(22,33,62,0.16)] md:-top-[6px] md:h-[10px]"
                           />
 
-                          <div className="flex items-center justify-between border-b border-dashed border-[#16213e]/18 pb-0.5 text-[7px] font-bold tracking-[0.03em] lg:text-[8px]">
-                            <span className="text-[#4a5a78]">No.</span>
-                            <span className="text-[#c54b35]">{note.number}</span>
+                          {/* Compact mini-note look on narrow phones, full readable recipe card on md+ */}
+                          <div className="space-y-1 md:hidden">
+                            <span className="block h-[2px] w-full rounded bg-[#c54b35]/65" />
+                            <span className="block h-[2px] w-[85%] rounded bg-[#1d2d4e]/55" />
+                            <span className="block h-[2px] w-[65%] rounded bg-[#1d2d4e]/40" />
+                            <span className="block h-[2px] w-[75%] rounded bg-[#8b3e1b]/60" />
                           </div>
 
-                          <p className="font-hand mt-1 text-[11.5px] leading-[1.02] font-bold text-[#1d2d4e] lg:text-[13.5px]">
-                            {note.title}
-                          </p>
+                          <div className="hidden md:block">
+                            <div className="flex items-center justify-between border-b border-dashed border-[#16213e]/18 pb-0.5 text-[7px] font-bold tracking-[0.03em] lg:text-[8px]">
+                              <span className="text-[#4a5a78]">No.</span>
+                              <span className="text-[#c54b35]">{note.number}</span>
+                            </div>
 
-                          <div className="mt-1 space-y-0.5 font-hand text-[9px] leading-[1.05] text-[#354668] lg:text-[10.5px]">
-                            {note.lines.map((line) => (
-                              <p key={line}>{line}</p>
-                            ))}
-                          </div>
+                            <p className="font-hand mt-1 text-[11.5px] leading-[1.02] font-bold text-[#1d2d4e] lg:text-[13.5px]">
+                              {note.title}
+                            </p>
 
-                          <div className="mt-1.5 flex items-center justify-between border-t border-dashed border-[#16213e]/16 pt-1 text-[7.5px] lg:text-[8.5px]">
-                            <span className="font-bold text-[#16213e] group-hover:text-[#8b3e1b]">
-                              {isAdded ? 'Added ✓' : 'Add pair'}
-                            </span>
-                            <span className="font-semibold text-[#4a5a78]">
-                              {note.priceLabel}
-                            </span>
+                            <div className="mt-1 space-y-0.5 font-hand text-[9px] leading-[1.05] text-[#354668] lg:text-[10.5px]">
+                              {note.lines.map((line) => (
+                                <p key={line}>{line}</p>
+                              ))}
+                            </div>
+
+                            <div className="mt-1.5 flex items-center justify-between border-t border-dashed border-[#16213e]/16 pt-1 text-[7.5px] lg:text-[8.5px]">
+                              <span className="font-bold text-[#16213e] group-hover:text-[#8b3e1b]">
+                                {isAdded ? 'Added ✓' : 'Add pair'}
+                              </span>
+                              <span className="font-semibold text-[#4a5a78]">
+                                {note.priceLabel}
+                              </span>
+                            </div>
                           </div>
                         </button>
                       </div>
@@ -499,11 +511,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           <div
             ref={ticketsRailRef}
             aria-label="Pinned recipe sticky notes"
-            className="absolute top-[74px] sm:top-[82px] left-1/2 -translate-x-1/2 z-30 will-change-transform"
+            className="absolute top-[16px] left-1/2 -translate-x-1/2 z-30 will-change-transform md:top-[82px]"
           >
-            <div className="mx-auto h-[6px] w-[238px] sm:w-[378px] rounded-full bg-gradient-to-b from-[#f0f3f7] via-[#cbd2dc] to-[#98a2b3] shadow-[0_3px_8px_rgba(22,33,62,0.18)]" />
+            <div className="mx-auto h-[6px] w-[280px] rounded-full bg-gradient-to-b from-[#f0f3f7] via-[#cbd2dc] to-[#98a2b3] shadow-[0_3px_8px_rgba(22,33,62,0.18)] sm:w-[378px]" />
 
-            <div className="flex items-start justify-center gap-2.5 sm:gap-3.5 px-2 -mt-[1px]">
+            <div className="flex items-start justify-center gap-2 px-2 -mt-[1px] sm:gap-3.5">
               {RECIPE_NOTES.map((note, idx) => {
                 const isAdded = addedTicket === note.number
                 return (
@@ -516,7 +528,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                       animationDelay: `${idx * 0.65}s`,
                     }}
                     className={[
-                      'recipe-ticket ticket-sway group w-[96px] sm:w-[112px] cursor-pointer px-2.5 pt-2.5 pb-3 text-left transition-transform duration-200 hover:-translate-y-1 hover:z-10',
+                      'recipe-ticket ticket-sway group w-[96px] sm:w-[112px] cursor-pointer px-2 pt-2 pb-2.5 text-left transition-transform duration-200 hover:-translate-y-1 hover:z-10 sm:px-2.5 sm:pt-2.5 sm:pb-3',
                       idx === 2 ? 'hidden sm:block' : 'block',
                     ].join(' ')}
                   >
@@ -535,11 +547,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                       ))}
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between border-t border-dashed border-[#16213e]/16 pt-1.5">
-                      <span className="text-[9.5px] font-bold text-[#16213e] group-hover:text-[#8b3e1b]">
+                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-dashed border-[#16213e]/16 pt-1.5">
+                      <span className="whitespace-nowrap text-[8.5px] font-bold text-[#16213e] group-hover:text-[#8b3e1b] sm:text-[9.5px]">
                         {isAdded ? 'Added ✓' : 'Add pair'}
                       </span>
-                      <span className="text-[9px] font-semibold text-[#4a5a78]">
+                      <span className="whitespace-nowrap text-[8.5px] font-semibold text-[#4a5a78] sm:text-[9px]">
                         {note.priceLabel}
                       </span>
                     </div>
@@ -554,21 +566,21 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           {/* ================================================================ */}
           <div
             ref={frame1CopyRef}
-            className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-22 pb-12 sm:px-8 sm:pt-24 sm:pb-14 will-change-transform"
+            className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Centered directly in the open wall band above the stove burners */}
-            <div className="absolute top-[44%] left-1/2 w-full max-w-[1280px] -translate-x-1/2 -translate-y-1/2 px-5 text-center sm:px-8">
+            {/* Centered cleanly above the stove burners on both mobile and desktop */}
+            <div className="absolute top-[22%] left-1/2 w-full max-w-[330px] -translate-x-1/2 -translate-y-1/2 px-3 text-center sm:max-w-[520px] sm:px-8 md:top-[44%] md:max-w-[1280px]">
               <h1
-                className="font-editorial text-[clamp(2.25rem,4.3vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
-                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.9)' }}
+                className="font-editorial text-[clamp(2rem,7.2vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b] md:text-[clamp(2.25rem,4.3vw,4.35rem)]"
+                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
               >
                 Before everything,{' '}
-                <span className="italic">the flame.</span>
+                <span className="italic whitespace-nowrap">the flame.</span>
               </h1>
             </div>
 
-            <div className="flex flex-col items-end self-end text-right max-w-xs">
-              <p className="rounded-xl bg-[#e6eef8]/80 px-3.5 py-2 text-[13px] sm:text-[13.5px] font-medium leading-snug text-[#16213e] backdrop-blur-sm">
+            <div className="mx-auto flex max-w-xs flex-col items-center text-center md:mx-0 md:items-end md:self-end md:text-right">
+              <p className="rounded-xl bg-[#e6eef8]/84 px-3.5 py-2 text-[12.5px] md:text-[13.5px] font-medium leading-snug text-[#16213e] backdrop-blur-sm">
                 Three forged brass burners meet toughened obsidian glass—instant heat, crisp control.
               </p>
             </div>
@@ -577,23 +589,23 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           {/* Frame 1 gentle scroll prompt */}
           <div
             ref={frame1HintRef}
-            className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-[#16213e]/12 bg-[#edf3fb]/82 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.11em] text-[#16213e] backdrop-blur-md shadow-sm"
+            className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex whitespace-nowrap items-center gap-2 rounded-full border border-[#16213e]/12 bg-[#edf3fb]/88 px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.11em] text-[#16213e] backdrop-blur-md shadow-sm md:bottom-6 md:px-3.5 md:text-[11px]"
           >
             <span>Scroll to build</span>
-            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#8b3e1b]" />
+            <ArrowDown className="h-3.5 w-3.5 shrink-0 animate-bounce text-[#8b3e1b]" />
           </div>
 
           {/* ================================================================ */}
           {/* FRAME 3 Copy Overlay: "Gaslight your indecisions away."          */}
           {/* (replaces "Open every door.")                                    */}
           {/* ================================================================ */}
-          <div className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-22 pb-10 sm:px-8 sm:pb-12">
+          <div className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-between px-5 pt-10 pb-8 sm:px-8 md:justify-end md:pt-22 md:pb-12">
             <div
               ref={frame3CopyRef}
-              className="mb-auto mt-auto pt-36 sm:pt-32 flex justify-center text-center will-change-transform"
+              className="flex justify-center text-center will-change-transform md:mb-auto md:mt-auto md:pt-32"
             >
               <h1
-                className="font-editorial max-w-4xl text-[2.7rem] leading-[0.94] font-black tracking-[-0.03em] text-[#8b3e1b] sm:text-[4.6rem] lg:text-[5.8rem]"
+                className="font-editorial max-w-4xl text-[clamp(2.25rem,7.2vw,5.8rem)] leading-[0.94] font-black tracking-[-0.03em] text-[#8b3e1b]"
                 style={{
                   textShadow:
                     '0 6px 28px rgba(238, 244, 252, 0.96), 0 0 18px rgba(238, 244, 252, 0.85)',
@@ -607,15 +619,15 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
             <div
               ref={frame3SubRef}
-              className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between will-change-transform"
+              className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left will-change-transform"
             >
-              <p className="max-w-sm rounded-xl bg-[#e6eef8]/84 px-3.5 py-2 text-[13px] font-medium text-[#16213e] backdrop-blur-sm">
+              <p className="max-w-sm rounded-xl bg-[#e6eef8]/88 px-3.5 py-2 text-[12.5px] font-medium text-[#16213e] backdrop-blur-sm md:text-[13px]">
                 Kettle, sandwich maker, mixer grinder, toaster, cooker &amp; gold cutlery—ready to show off.
               </p>
               <button
                 type="button"
                 onClick={onShopClick}
-                className="btn-butter pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-bold"
+                className="btn-butter pointer-events-auto inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-bold"
               >
                 <span>Shop all six</span>
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -623,10 +635,10 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             </div>
           </div>
 
-          {/* Right-side clickable vertical 3-step stack indicator */}
+          {/* Right-side clickable vertical 3-step stack indicator (desktop only so mobile frame stays clean) */}
           <div
             aria-label="Interactive storyboard steps"
-            className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-3"
+            className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3"
           >
             {STAGE_META.map((stage, idx) => {
               const active = idx === activeStage

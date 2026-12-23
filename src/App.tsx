@@ -90,7 +90,7 @@ export function App() {
   const totalCount = cart.reduce((sum, entry) => sum + entry.quantity, 0)
 
   return (
-    <main className="relative min-h-screen w-full bg-[#d2dfef] pl-[54px] text-[#16213e] sm:pl-[64px] lg:pl-[70px]">
+    <main className="relative min-h-screen w-full bg-[#d2dfef] pt-[42px] pl-0 text-[#16213e] md:pt-0 md:pl-[64px] lg:pl-[68px]">
       {showPreloader && <Preloader onComplete={() => setShowPreloader(false)} />}
 
       <Navbar
@@ -141,7 +141,7 @@ export function App() {
         role="status"
         aria-live="polite"
         className={[
-          'fixed bottom-5 right-5 z-40 rounded-xl bg-[#16213e] px-4 py-2.5 text-xs font-semibold text-[#fce89a] shadow-xl transition-all duration-300',
+          'fixed bottom-5 right-4 left-4 z-[85] rounded-xl bg-[#16213e] px-4 py-2.5 text-center text-xs font-semibold text-[#fce89a] shadow-xl transition-all duration-300 sm:left-auto sm:right-5 sm:text-left',
           toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none',
         ].join(' ')}
       >

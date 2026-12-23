@@ -282,7 +282,7 @@ export function BurnTransition() {
     <section
       ref={trackRef}
       aria-label="Scroll transition to About Bombay Gaslight"
-      className="relative w-full h-[215vh] bg-[#3a1a14]"
+      className="relative w-full h-[185vh] bg-[#3a1a14] md:h-[215vh]"
       style={{ marginTop: '-1px' }}
     >
       {/* Subtle organic curved entry divider from ShopGrid powder-blue (#d2dfef) into #3a1a14 */}
@@ -319,7 +319,7 @@ export function BurnTransition() {
       </div>
 
       {/* Pinned full-viewport canvas burn wipe */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -331,10 +331,10 @@ export function BurnTransition() {
           ref={phase1CopyRef}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center px-0 text-center"
         >
-          <p className="mb-3 px-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#febf44]">
+          <p className="mb-2 px-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#febf44] sm:mb-3 sm:px-6 sm:text-[11px] sm:tracking-[0.28em]">
             Est. 1945 · Visakhapatnam · 4.9 / 5 Rated
           </p>
-          <h3 className="mb-8 px-6 font-editorial text-[clamp(1.65rem,3vw,2.35rem)] font-bold leading-tight tracking-[-0.02em] text-[#f5ecea]/95">
+          <h3 className="mb-6 px-5 font-editorial text-[clamp(1.5rem,3vw,2.35rem)] font-bold leading-tight tracking-[-0.02em] text-[#f5ecea]/95 sm:mb-8 sm:px-6">
             What Vizag says about us
           </h3>
 
@@ -353,12 +353,12 @@ export function BurnTransition() {
                 <div
                   key={dup}
                   aria-hidden={dup === 1 ? 'true' : undefined}
-                  className="flex shrink-0 items-stretch gap-5 pr-5"
+                  className="flex shrink-0 items-stretch gap-4 pr-4 sm:gap-5 sm:pr-5"
                 >
                   {CUSTOMER_REVIEWS.map((review, idx) => (
                     <article
                       key={`${dup}-${idx}`}
-                      className="flex w-[300px] shrink-0 flex-col justify-between rounded-2xl border border-[#febf44]/20 bg-[#f5ecea]/[0.06] p-5 text-left backdrop-blur-[2px] transition-colors duration-200 hover:border-[#febf44]/45 hover:bg-[#f5ecea]/[0.1] sm:w-[370px] sm:p-6"
+                      className="flex w-[268px] shrink-0 flex-col justify-between rounded-2xl border border-[#febf44]/20 bg-[#f5ecea]/[0.06] p-4 text-left backdrop-blur-[2px] transition-colors duration-200 hover:border-[#febf44]/45 hover:bg-[#f5ecea]/[0.1] sm:w-[370px] sm:p-6"
                     >
                       <div>
                         <div

@@ -225,10 +225,14 @@ export function Navbar({
     // Initial closed states matching frames 00:00.500 -> 00:00.600
     gsap.set(scrim, {
       opacity: 0,
-      clipPath: 'polygon(0% 0%, 0% 0%, 0% 48%, 0% 100%, 0% 100%)',
+      clipPath: isDesktop
+        ? 'polygon(0% 0%, 0% 0%, 0% 48%, 0% 100%, 0% 100%)'
+        : 'polygon(0% 0%, 100% 0%, 100% 0%, 50% 0%, 0% 0%)',
     })
     gsap.set(leftPanel, {
-      clipPath: 'polygon(0% 0%, 0% 0%, 0% 48%, 0% 100%, 0% 100%)',
+      clipPath: isDesktop
+        ? 'polygon(0% 0%, 0% 0%, 0% 48%, 0% 100%, 0% 100%)'
+        : 'polygon(0% 0%, 100% 0%, 100% 0%, 50% 0%, 0% 0%)',
     })
     gsap.set(rightPanel, {
       clipPath: 'polygon(100% 0%, 100% 0%, 100% 48%, 100% 100%, 100% 100%)',
@@ -270,8 +274,10 @@ export function Navbar({
       scrim,
       {
         opacity: 1,
-        clipPath: 'polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%)',
-        duration: 0.44,
+        clipPath: isDesktop
+          ? 'polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%)'
+          : 'polygon(0% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%)',
+        duration: 0.42,
         ease: 'power3.inOut',
       },
       0.04
@@ -281,8 +287,10 @@ export function Navbar({
     tl.to(
       leftPanel,
       {
-        clipPath: 'polygon(0% 0%, 34% 0%, 24% 48%, 14% 100%, 0% 100%)',
-        duration: 0.25,
+        clipPath: isDesktop
+          ? 'polygon(0% 0%, 34% 0%, 24% 48%, 14% 100%, 0% 100%)'
+          : 'polygon(0% 0%, 100% 0%, 100% 42%, 50% 58%, 0% 42%)',
+        duration: 0.24,
         ease: 'power2.in',
       },
       0.08
@@ -291,24 +299,26 @@ export function Navbar({
       {
         clipPath: isDesktop
           ? 'polygon(0% 0%, 53.2% 0%, 51.4% 48%, 48.6% 100%, 0% 100%)'
-          : 'polygon(0% 0%, 100% 0%, 100% 48%, 100% 100%, 0% 100%)',
-        duration: 0.34,
+          : 'polygon(0% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%)',
+        duration: 0.32,
         ease: 'power3.out',
       },
-      0.33
+      0.32
     )
 
-    // 4. Right showcase photo sweeps open in exact parallel angled chevron frame
-    tl.to(
-      rightPanel,
-      {
-        clipPath: 'polygon(54.8% 0%, 99.4% 0%, 97.6% 48%, 94.8% 100%, 50.2% 100%)',
-        opacity: 1,
-        duration: 0.46,
-        ease: 'power3.out',
-      },
-      0.20
-    )
+    // 4. Right showcase photo sweeps open in exact parallel angled chevron frame (desktop only)
+    if (isDesktop) {
+      tl.to(
+        rightPanel,
+        {
+          clipPath: 'polygon(54.8% 0%, 99.4% 0%, 97.6% 48%, 94.8% 100%, 50.2% 100%)',
+          opacity: 1,
+          duration: 0.46,
+          ease: 'power3.out',
+        },
+        0.20
+      )
+    }
 
     // 5. Staggered vertical mask slot-reveal for menu links (exact frames 1.1s -> 1.4s)
     tl.to(
@@ -319,7 +329,7 @@ export function Navbar({
         stagger: 0.055,
         ease: 'power4.out',
       },
-      0.46
+      0.42
     )
 
     tlRef.current = tl
@@ -342,6 +352,7 @@ export function Navbar({
 
     tlRef.current?.kill()
     setHoveredId(null)
+    const isDesktop = window.innerWidth >= 768
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -391,34 +402,40 @@ export function Navbar({
         0.2
       )
 
-    // 3. Right photo panel closes via angled chevron wipe
-    tl.to(
-      rightPanel,
-      {
-        clipPath: 'polygon(100% 0%, 100% 0%, 100% 52%, 100% 100%, 100% 100%)',
-        duration: 0.38,
-        ease: 'power3.in',
-      },
-      0.16
-    )
+    // 3. Right photo panel closes via angled chevron wipe (desktop)
+    if (isDesktop) {
+      tl.to(
+        rightPanel,
+        {
+          clipPath: 'polygon(100% 0%, 100% 0%, 100% 52%, 100% 100%, 100% 100%)',
+          duration: 0.38,
+          ease: 'power3.in',
+        },
+        0.16
+      )
+    }
 
-    // 4. Left burgundy panel slices back toward the rail
+    // 4. Left/top burgundy panel slices back cleanly toward the bar
     tl.to(
       leftPanel,
       {
-        clipPath: 'polygon(0% 0%, 34% 0%, 24% 48%, 14% 100%, 0% 100%)',
+        clipPath: isDesktop
+          ? 'polygon(0% 0%, 34% 0%, 24% 48%, 14% 100%, 0% 100%)'
+          : 'polygon(0% 0%, 100% 0%, 100% 38%, 50% 54%, 0% 38%)',
         duration: 0.22,
         ease: 'power2.in',
       },
-      0.18
+      0.16
     ).to(
       leftPanel,
       {
-        clipPath: 'polygon(0% 0%, 0% 0%, 0% 48%, 0% 100%, 0% 100%)',
+        clipPath: isDesktop
+          ? 'polygon(0% 0%, 0% 0%, 0% 48%, 0% 100%, 0% 100%)'
+          : 'polygon(0% 0%, 100% 0%, 100% 0%, 50% 0%, 0% 0%)',
         duration: 0.26,
         ease: 'power3.out',
       },
-      0.38
+      0.36
     )
 
     // 5. Dark scrim fades & retracts cleanly
@@ -426,11 +443,13 @@ export function Navbar({
       scrim,
       {
         opacity: 0,
-        clipPath: 'polygon(0% 0%, 0% 0%, 0% 50%, 0% 100%, 0% 100%)',
-        duration: 0.42,
+        clipPath: isDesktop
+          ? 'polygon(0% 0%, 0% 0%, 0% 50%, 0% 100%, 0% 100%)'
+          : 'polygon(0% 0%, 100% 0%, 100% 0%, 50% 0%, 0% 0%)',
+        duration: 0.4,
         ease: 'power3.inOut',
       },
-      0.26
+      0.24
     )
 
     tlRef.current = tl
@@ -539,27 +558,27 @@ export function Navbar({
 
   return (
     <>
-      {/* Fixed Left Vertical Navigation Rail — ONLY Home + Hamburger icon */}
+      {/* Responsive Monument Navigation Bar: ultra-slim top bar on mobile (< md), left vertical rail on desktop (>= md) */}
       <aside
         aria-label="Primary navigation"
-        className="fixed inset-y-0 left-0 z-[70] flex w-[54px] flex-col items-center justify-between py-5 sm:w-[64px] sm:py-6 lg:w-[70px]"
+        className="fixed inset-x-0 top-0 z-[70] flex h-[42px] w-full flex-row items-center justify-between px-3.5 md:inset-x-auto md:inset-y-0 md:left-0 md:h-auto md:w-[64px] md:flex-col md:px-0 md:py-6 lg:w-[68px]"
         style={{
           backgroundColor: COLORS.rail,
-          boxShadow: '2px 0 18px rgba(20, 4, 8, 0.24)',
+          boxShadow: '0 2px 14px rgba(20, 4, 8, 0.22)',
         }}
       >
-        {/* Top: HOME mark in exact Monument condensed uppercase */}
+        {/* Top (desktop) / Left (mobile): HOME mark in exact Monument condensed uppercase */}
         <button
           type="button"
           onClick={handleHome}
           aria-label="Home"
-          className="cursor-pointer select-none px-1 py-1 text-center uppercase transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EDE0]/70"
+          className="cursor-pointer select-none px-1 py-0.5 text-center uppercase transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EDE0]/70 md:py-1"
           style={{
             fontFamily: 'var(--font-nav)',
             color: COLORS.cream,
             fontSize: 'clamp(15px, 1.45vw, 20px)',
             lineHeight: 0.9,
-            letterSpacing: '0.01em',
+            letterSpacing: '0.015em',
           }}
         >
           HOME
@@ -572,16 +591,16 @@ export function Navbar({
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
           aria-controls="monument-nav-drawer"
-          className="group absolute top-1/2 left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EDE0]/70"
+          className="group absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EDE0]/70 md:h-12 md:w-12"
         >
           <span
             ref={iconWrapRef}
-            className="relative flex h-[13px] w-[24px] flex-col items-center justify-between sm:w-[27px]"
+            className="relative flex h-[11px] w-[22px] flex-col items-center justify-between md:h-[13px] md:w-[27px]"
             style={{ transformOrigin: 'center center' }}
           >
             <span
               ref={barTopRef}
-              className="block h-[4px] w-full transition-opacity duration-200 group-hover:opacity-90"
+              className="block h-[3px] w-full transition-opacity duration-200 group-hover:opacity-90 md:h-[4px]"
               style={{
                 backgroundColor: COLORS.cream,
                 transformOrigin: 'center center',
@@ -589,7 +608,7 @@ export function Navbar({
             />
             <span
               ref={barBotRef}
-              className="block h-[4px] w-full transition-opacity duration-200 group-hover:opacity-90"
+              className="block h-[3px] w-full transition-opacity duration-200 group-hover:opacity-90 md:h-[4px]"
               style={{
                 backgroundColor: COLORS.cream,
                 transformOrigin: 'center center',
@@ -598,21 +617,21 @@ export function Navbar({
           </span>
         </button>
 
-        {/* Bottom: Cart icon with live count badge */}
+        {/* Bottom (desktop) / Right (mobile): Cart icon with live count badge */}
         <button
           type="button"
           onClick={handleCartClick}
           aria-label={`Open cart with ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
           className={[
-            'relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EDE0]/70',
+            'relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4EDE0]/70 md:h-11 md:w-11',
             cartPulse ? 'scale-125' : '',
           ].join(' ')}
           style={{ color: COLORS.cream }}
         >
-          <ShoppingBag className="h-[22px] w-[22px] sm:h-[24px] sm:w-[24px]" strokeWidth={2} />
+          <ShoppingBag className="h-[18px] w-[18px] md:h-[24px] md:w-[24px]" strokeWidth={2} />
           {cartCount > 0 && (
             <span
-              className="absolute top-[3px] right-[2px] inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none tabular-nums shadow-sm"
+              className="absolute top-[1px] right-[0px] inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums shadow-sm md:top-[3px] md:right-[2px] md:h-[18px] md:min-w-[18px] md:text-[10px]"
               style={{
                 backgroundColor: COLORS.cream,
                 color: COLORS.rail,
@@ -632,7 +651,7 @@ export function Navbar({
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-y-0 right-0 left-[54px] z-[60] overflow-hidden sm:left-[64px] lg:left-[70px]"
+          className="fixed inset-x-0 top-[42px] bottom-0 z-[60] overflow-hidden md:inset-y-0 md:right-0 md:left-[64px] lg:left-[68px]"
         >
           {/* 1. Deep burgundy-black angled curtain sweeping across viewport */}
           <div

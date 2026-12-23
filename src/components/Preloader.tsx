@@ -48,7 +48,7 @@ function WordmarkLockup({ color }: { color: string }) {
   return (
     <div
       className="flex flex-col items-center justify-center leading-[0.84] tracking-[-0.015em] uppercase select-none"
-      style={{ fontSize: 'clamp(4.4rem, 13.5vw, 9.6rem)' }}
+      style={{ fontSize: 'clamp(3.15rem, 13.5vw, 9.6rem)' }}
     >
       {/* Row 1: BOMBAY */}
       <span className="block" style={maskStyle}>
