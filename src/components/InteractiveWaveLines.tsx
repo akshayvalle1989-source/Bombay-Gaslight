@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react'
 
+export type WavePoint = readonly [number, number]
+
 interface InteractiveWaveLinesProps {
   /** Optional custom stroke color (defaults to subtle deep blue-slate for light backdrops) */
   strokeColor?: string
   /** Optional extra classes (defaults to behind hero content) */
   className?: string
+  /** Optional normalized (0..1) polygon cutouts cleared with native canvas destination-out */
+  cutoutPolygons?: readonly (readonly WavePoint[])[]
 }
 
 /**
@@ -12,11 +16,13 @@ interface InteractiveWaveLinesProps {
  * osmo-interactive-wave-lines-background-1440x900.mp4.
  * - Sweeping diagonal hairline curves with gentle continuous sine drift
  * - Smoothly warps/ripples away from touch/pointer drag on mobile
+ * - Native canvas destination-out polygon cutouts work reliably across all mobile browsers
  * - Respects prefers-reduced-motion
  */
 export function InteractiveWaveLines({
   strokeColor = 'rgba(22, 33, 62, 0.13)',
   className = 'z-0',
+  cutoutPolygons,
 }: InteractiveWaveLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -86,6 +92,7 @@ export function InteractiveWaveLines({
       pointer.y += (pointer.ty - pointer.y) * 0.08
       pointer.strength += (pointer.targetStrength - pointer.strength) * 0.06
 
+      ctx.globalCompositeOperation = 'source-over'
       ctx.clearRect(0, 0, width, height)
 
       // Subtle diagonal wave grid matching Osmo reference video
@@ -135,6 +142,34 @@ export function InteractiveWaveLines({
         ctx.stroke()
       }
 
+      // Erase any wave lines inside cutout polygons cleanly via native destination-out
+      if (cutoutPolygons && cutoutPolygons.length > 0) {
+        ctx.save()
+        ctx.globalCompositeOperation = 'destination-out'
+        ctx.fillStyle = '#000000'
+        ctx.strokeStyle = '#000000'
+        ctx.lineJoin = 'round'
+        ctx.lineCap = 'round'
+        ctx.lineWidth = 8
+
+        for (const poly of cutoutPolygons) {
+          if (poly.length < 3) continue
+          ctx.beginPath()
+          for (let p = 0; p < poly.length; p++) {
+            const [nx, ny] = poly[p]
+            const cx = nx * width
+            const cy = ny * height
+            if (p === 0) ctx.moveTo(cx, cy)
+            else ctx.lineTo(cx, cy)
+          }
+          ctx.closePath()
+          ctx.fill()
+          ctx.stroke()
+        }
+
+        ctx.restore()
+      }
+
       if (!reducedMotion) {
         rafId = requestAnimationFrame(draw)
       }
@@ -159,7 +194,7 @@ export function InteractiveWaveLines({
       window.removeEventListener('touchend', onPointerEnd)
       window.removeEventListener('pointerleave', onPointerEnd)
     }
-  }, [strokeColor])
+  }, [strokeColor, cutoutPolygons])
 
   return (
     <canvas
