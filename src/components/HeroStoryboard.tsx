@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
+import { InteractiveWaveLines } from './InteractiveWaveLines'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -27,6 +28,13 @@ const FRAME2_TYPEWRITER_WORDS = [
   'Spare.',
   'All',
   'Here.',
+]
+
+const FRAME1_BLOCKOUT_WORDS = [
+  { text: 'Before', italic: false, line: 0 },
+  { text: 'everything,', italic: false, line: 0 },
+  { text: 'the', italic: true, line: 1 },
+  { text: 'flame.', italic: true, line: 1 },
 ]
 
 const STAGE_META = [
@@ -60,6 +68,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame1HintRef = useRef<HTMLDivElement>(null)
     const mobileQuantifierRef = useRef<HTMLDivElement>(null)
     const mobileFrame1HeadlineRef = useRef<HTMLDivElement>(null)
+    const mobileBlockWordTextRefs = useRef<(HTMLSpanElement | null)[]>([])
+    const mobileBlockWordCurtainRefs = useRef<(HTMLSpanElement | null)[]>([])
     const mobileFrame2WordsWrapRef = useRef<HTMLDivElement>(null)
     const mobileFrame2WordRefs = useRef<(HTMLSpanElement | null)[]>([])
     const ticketsRailRef = useRef<HTMLDivElement>(null)
@@ -68,8 +78,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame3SubRef = useRef<HTMLDivElement>(null)
 
     // Mobile-only Frame 1 post-preloader intro:
-    // 1) Black glass numeric quantifier counts 0+ -> 75+ (matching reference video)
-    // 2) "Before everything, the flame." glides upward from off-screen bottom beneath the stove
+    // 1) Transparent glass numeric quantifier counts 0+ -> 75+ (matching reference video)
+    // 2) "Before everything, the flame." plays the Osmo block-out text reveal animation
     useEffect(() => {
       if (!preloaderDone) return
       if (window.innerWidth >= 768) return
@@ -77,6 +87,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
       const counter = { val: 0 }
       const qEl = mobileQuantifierRef.current
       const hEl = mobileFrame1HeadlineRef.current
+      const texts = mobileBlockWordTextRefs.current
+      const curtains = mobileBlockWordCurtainRefs.current
 
       const tl = gsap.timeline()
 
@@ -101,13 +113,41 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
       )
 
       if (hEl) {
-        tl.fromTo(
-          hEl,
-          { y: '48vh', opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.92, ease: 'power3.out' },
-          0.22
-        )
+        tl.set(hEl, { opacity: 1 }, 0)
       }
+
+      // Exact osmo-block-out-text-reveal choreography:
+      // Each block grows up vertically -> snaps word visible underneath -> sweeps right to vanish
+      FRAME1_BLOCKOUT_WORDS.forEach((_, idx) => {
+        const textEl = texts[idx]
+        const curtainEl = curtains[idx]
+        if (!textEl || !curtainEl) return
+        const start = 0.24 + idx * 0.16
+
+        tl.set(textEl, { opacity: 0 }, 0)
+        tl.set(
+          curtainEl,
+          { scaleY: 0, scaleX: 1, transformOrigin: 'bottom center' },
+          0
+        )
+
+        tl.to(
+          curtainEl,
+          { scaleY: 1, duration: 0.24, ease: 'power3.out' },
+          start
+        )
+        tl.set(textEl, { opacity: 1 }, start + 0.24)
+        tl.to(
+          curtainEl,
+          {
+            scaleX: 0,
+            transformOrigin: 'right center',
+            duration: 0.3,
+            ease: 'power3.inOut',
+          },
+          start + 0.24
+        )
+      })
 
       return () => {
         tl.kill()
@@ -376,6 +416,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
       >
         {/* Pinned sticky full-viewport stage (sits cleanly below 42px mobile top bar) */}
         <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-0 md:h-[100svh] md:min-h-[600px]">
+          {/* Mobile-only interactive wave lines background across Frames 1 & 2 (osmo reference) */}
+          <InteractiveWaveLines />
+
           {/* Mouse-move 2.5D parallax wrapper */}
           <div ref={parallaxRef} className="absolute inset-0 will-change-transform md:inset-[-16px]">
             {/* ============================================================== */}
@@ -383,39 +426,10 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* ============================================================== */}
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
               <div className="hero-stage-canvas">
-                {/* Mobile-only seamless top extension: stretches exact cream cupboard & blue walls up to top bar */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 100 1.2"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none md:hidden absolute inset-x-0 bottom-[99.4%] h-[220%] w-full"
-                >
-                  <image href="/images/hero-2-stove.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
-                </svg>
-
-                {/* Mobile-only seamless bottom extension: stretches exact vertical fluted wood base to bottom edge */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 92 100 8"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%] w-full"
-                >
-                  <image href="/images/hero-2-stove.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
-                </svg>
-                {/* Gentle warm scrim on mobile bottom wood extension for crisp cream headline contrast */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%]"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(58,36,18,0.08) 0%, rgba(44,26,12,0.34) 55%, rgba(34,20,9,0.46) 100%)',
-                  }}
-                />
-
                 <img
                   src="/images/hero-2-stove.jpg"
                   alt="Three-burner matte black glass and brass gas stove with live electric-blue flames"
-                  className="relative h-full w-full object-cover"
+                  className="h-full w-full object-cover"
                 />
 
                 {/* Pulsing electric-blue flame glow locked to left & right burners */}
@@ -453,49 +467,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* ============================================================== */}
             <div ref={frame2WrapRef} className="absolute inset-0 will-change-transform">
               {/* Responsive 16:9 canvas keeps every pixel locked & uncropped on mobile */}
-              <div className="hero-stage-canvas">
-                {/* Mobile-only seamless top white/cream cupboard extension (matching cabinet seams cleanly) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none md:hidden absolute inset-x-0 bottom-[99.4%] h-[220%] w-full"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, #dbd5ca 0%, #e4dfd5 68%, #ebe6dc 100%)',
-                  }}
-                >
-                  {/* Matching subtle upper cabinet vertical door dividers aligned with Frame 2 */}
-                  <span className="absolute inset-y-0 left-[28.2%] w-[1px] bg-[#b5ae9f]/55" />
-                  <span className="absolute inset-y-0 left-[49.9%] w-[1px] bg-[#9b9485]/45" />
-                  <span className="absolute inset-y-0 left-[71.8%] w-[1px] bg-[#b5ae9f]/55" />
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-10"
-                    style={{
-                      background:
-                        'linear-gradient(180deg, rgba(22,33,62,0) 0%, rgba(22,33,62,0.06) 100%)',
-                    }}
-                  />
-                </div>
-
-                {/* Mobile-only seamless bottom fluted warm-oak cupboard extension to bottom edge */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 92 100 8"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%] w-full"
-                >
-                  <image href="/images/hero-4-stove-only.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
-                </svg>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%]"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(58,36,18,0.08) 0%, rgba(44,26,12,0.34) 55%, rgba(34,20,9,0.46) 100%)',
-                  }}
-                />
-
-                {/* Inner clipped box keeps swooping side appliances neatly bounded without clipping top/bottom extensions */}
-                <div className="relative h-full w-full overflow-hidden">
+              <div className="hero-stage-canvas overflow-hidden">
                 {/* Clean base plate: open cabinets, sunlit wall, real marble + center stove, cooker & copper pan (full handle!) */}
                 <img
                   ref={frame2BaseRef}
@@ -566,7 +538,6 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     />
                   ))}
                 </div>
-                </div>
               </div>
             </div>
 
@@ -576,38 +547,10 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* ============================================================== */}
             <div ref={frame3WrapRef} className="absolute inset-0 will-change-transform">
               <div className="hero-stage-canvas">
-                {/* Mobile-only seamless top wall extension (pure blue wall above open cabinets) */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 100 2"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none md:hidden absolute inset-x-0 bottom-[99.4%] h-[220%] w-full"
-                >
-                  <image href="/images/hero-3-cabinets-open.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
-                </svg>
-
-                {/* Mobile-only seamless bottom extension (extends cream side doors & fluted oak drawers) */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 92 100 8"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%] w-full"
-                >
-                  <image href="/images/hero-3-cabinets-open.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="none" />
-                </svg>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none md:hidden absolute inset-x-0 top-[99.4%] h-[240%]"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(58,36,18,0.06) 0%, rgba(44,26,12,0.28) 65%, rgba(34,20,9,0.38) 100%)',
-                  }}
-                />
-
                 <img
                   src="/images/hero-3-cabinets-open.jpg"
                   alt="Kitchen cabinets swung open revealing colorful kettle, sandwich maker, mixer grinder, toaster, pressure cooker, and brass cutlery"
-                  className="relative h-full w-full object-cover"
+                  className="h-full w-full object-cover"
                 />
 
                 {/* Recipe sticky notes taped directly onto the open cream cabinet doors */}
@@ -804,18 +747,54 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </div>
             </div>
 
-            {/* Mobile-only "Before everything, the flame." sliding up from bottom beneath the stove */}
+            {/* Mobile-only "Before everything, the flame." with Osmo block-out text reveal */}
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[78.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center will-change-transform"
+              className="md:hidden absolute top-[78.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center"
             >
               <h1
-                className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#fffaf0]"
-                style={{ textShadow: '0 3px 18px rgba(42, 24, 10, 0.58)' }}
+                className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[1.08] font-black tracking-[-0.03em] text-[#8b3e1b]"
+                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
               >
-                Before everything,{' '}
-                <span className="italic whitespace-nowrap">the flame.</span>
+                {[0, 1].map((lineIdx) => (
+                  <span key={lineIdx} className="block">
+                    {FRAME1_BLOCKOUT_WORDS.map((word, idx) => {
+                      if (word.line !== lineIdx) return null
+                      return (
+                        <span
+                          key={`${word.text}-${idx}`}
+                          className={[
+                            'relative inline-block overflow-hidden align-top mr-[0.22em] last:mr-0 px-[1px]',
+                            word.italic ? 'italic pr-[4px]' : '',
+                          ].join(' ')}
+                        >
+                          <span
+                            ref={(el) => {
+                              mobileBlockWordTextRefs.current[idx] = el
+                            }}
+                            style={{ opacity: 0 }}
+                            className="block"
+                          >
+                            {word.text}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            ref={(el) => {
+                              mobileBlockWordCurtainRefs.current[idx] = el
+                            }}
+                            style={{
+                              backgroundColor: '#e59a32',
+                              transform: 'scaleY(0)',
+                              transformOrigin: 'bottom center',
+                            }}
+                            className="pointer-events-none absolute inset-y-[5%] inset-x-0 rounded-[2px] will-change-transform"
+                          />
+                        </span>
+                      )
+                    })}
+                  </span>
+                ))}
               </h1>
             </div>
 
@@ -845,8 +824,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             className="pointer-events-none md:hidden absolute top-[80.5%] left-1/2 z-20 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
           >
             <p
-              className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#fffaf0]"
-              style={{ textShadow: '0 3px 18px rgba(42, 24, 10, 0.58)' }}
+              className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#8b3e1b]"
+              style={{ textShadow: '0 4px 18px rgba(226, 235, 247, 0.92)' }}
             >
               {FRAME2_TYPEWRITER_WORDS.map((word, idx) => (
                 <span
