@@ -475,29 +475,49 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
               {/* Mobile-only full-screen 4K polka-dot stove with glossy marigold gaslighter */}
               <div className="md:hidden absolute inset-0 overflow-hidden">
-                <img
-                  src="/images/mobile-hero-stove-4k.jpg"
-                  alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame and marigold gaslighter"
-                  className="h-full w-full object-cover object-center"
-                />
-                {/* Interactive diagonal wave lines gliding subtly across Frame 1 */}
-                <InteractiveWaveLines
-                  strokeColor="rgba(255, 250, 240, 0.24)"
-                  className="z-10"
-                />
-                {/* Subtle pulsing electric-blue flame glow locked to the lit left burner */}
-                <div
-                  aria-hidden="true"
-                  className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-                  style={{
-                    left: '34.5%',
-                    top: '54%',
-                    width: '30%',
-                    height: '18%',
-                    background:
-                      'radial-gradient(ellipse at center, rgba(56,189,248,0.45) 0%, rgba(14,165,233,0.12) 55%, rgba(56,189,248,0) 80%)',
-                  }}
-                />
+                {/* Locked 9:16 stage so wave-line silhouette mask stays pixel-aligned with the stove on every phone */}
+                <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                  <img
+                    src="/images/mobile-hero-stove-4k.jpg"
+                    alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame and marigold gaslighter"
+                    className="h-full w-full object-cover object-center"
+                  />
+
+                  {/* SVG mask tracing the exact flame, stove, gas hose & marigold gaslighter so wave lines pass strictly UNDER them */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10"
+                    style={{
+                      WebkitMaskImage:
+                        'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 900 1600\' preserveAspectRatio=\'none\'%3E%3Cdefs%3E%3Cfilter id=\'b\'%3E%3CfeGaussianBlur stdDeviation=\'10\'/%3E%3C/filter%3E%3C/defs%3E%3Crect width=\'900\' height=\'1600\' fill=\'white\'/%3E%3Cg fill=\'black\' filter=\'url(%23b)\'%3E%3Cellipse cx=\'310\' cy=\'810\' rx=\'105\' ry=\'195\'/%3E%3Cpolygon points=\'48,890 120,835 760,790 865,865 865,1035 315,1215 48,1085\'/%3E%3Cpath d=\'M515,1090 Q690,1145 920,1085\' stroke=\'black\' stroke-width=\'48\' fill=\'none\' stroke-linecap=\'round\'/%3E%3Cline x1=\'310\' y1=\'1350\' x2=\'775\' y2=\'1225\' stroke=\'black\' stroke-width=\'82\' stroke-linecap=\'round\'/%3E%3C/g%3E%3C/svg%3E")',
+                      maskImage:
+                        'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 900 1600\' preserveAspectRatio=\'none\'%3E%3Cdefs%3E%3Cfilter id=\'b\'%3E%3CfeGaussianBlur stdDeviation=\'10\'/%3E%3C/filter%3E%3C/defs%3E%3Crect width=\'900\' height=\'1600\' fill=\'white\'/%3E%3Cg fill=\'black\' filter=\'url(%23b)\'%3E%3Cellipse cx=\'310\' cy=\'810\' rx=\'105\' ry=\'195\'/%3E%3Cpolygon points=\'48,890 120,835 760,790 865,865 865,1035 315,1215 48,1085\'/%3E%3Cpath d=\'M515,1090 Q690,1145 920,1085\' stroke=\'black\' stroke-width=\'48\' fill=\'none\' stroke-linecap=\'round\'/%3E%3Cline x1=\'310\' y1=\'1350\' x2=\'775\' y2=\'1225\' stroke=\'black\' stroke-width=\'82\' stroke-linecap=\'round\'/%3E%3C/g%3E%3C/svg%3E")',
+                      WebkitMaskSize: '100% 100%',
+                      maskSize: '100% 100%',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                    }}
+                  >
+                    <InteractiveWaveLines
+                      strokeColor="rgba(255, 250, 240, 0.28)"
+                      className="z-10"
+                    />
+                  </div>
+
+                  {/* Subtle pulsing electric-blue flame glow locked to the lit left burner */}
+                  <div
+                    aria-hidden="true"
+                    className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+                    style={{
+                      left: '34.5%',
+                      top: '54%',
+                      width: '30%',
+                      height: '18%',
+                      background:
+                        'radial-gradient(ellipse at center, rgba(56,189,248,0.45) 0%, rgba(14,165,233,0.12) 55%, rgba(56,189,248,0) 80%)',
+                    }}
+                  />
+                </div>
               </div>
 
               {/* Desktop-only original Frame 1 canvas (completely untouched) */}
@@ -804,15 +824,19 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Mobile-only "Before everything, the flame." pushed up above the stove with Osmo block-out reveal -> #E8A731 marigold */}
+            {/* Mobile-only "Before everything, the flame." pushed up above the stove with Osmo block-out reveal -> black fill with #E8A731 marigold outline */}
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
               className="md:hidden absolute top-[14%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center"
             >
               <h1
-                className="font-editorial text-[clamp(2rem,7.6vw,2.75rem)] leading-[1.06] font-black tracking-[-0.03em] text-[#E8A731]"
-                style={{ textShadow: '0 4px 18px rgba(15, 36, 56, 0.24)' }}
+                className="font-editorial text-[clamp(2rem,7.6vw,2.75rem)] leading-[1.08] font-black tracking-[-0.025em] text-[#111111]"
+                style={{
+                  WebkitTextStroke: '1.6px #E8A731',
+                  paintOrder: 'stroke fill',
+                  textShadow: '0 4px 16px rgba(14, 32, 52, 0.22)',
+                }}
               >
                 {[0, 1].map((lineIdx) => (
                   <span key={lineIdx} className="block">
@@ -822,8 +846,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                         <span
                           key={`${word.text}-${idx}`}
                           className={[
-                            'relative inline-block overflow-hidden align-top mr-[0.22em] last:mr-0 px-[1px]',
-                            word.italic ? 'italic pr-[4px]' : '',
+                            'relative inline-block overflow-hidden align-top mr-[0.22em] last:mr-0 px-[2px]',
+                            word.italic ? 'italic pr-[5px]' : '',
                           ].join(' ')}
                         >
                           <span
@@ -841,7 +865,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               mobileBlockWordCurtainRefs.current[idx] = el
                             }}
                             style={{
-                              backgroundColor: '#fffaf2',
+                              backgroundColor: '#E8A731',
                               transform: 'scaleY(0)',
                               transformOrigin: 'bottom center',
                             }}
@@ -855,14 +879,14 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </h1>
             </div>
 
-            {/* Mobile-only transparent frosted glass numeric quantifier with black serif text */}
+            {/* Mobile-only transparent frosted glass numeric quantifier with marigold (#E8A731) contour border & black serif text */}
             <div
               ref={mobileQuantifierRef}
               style={{ opacity: 0 }}
               className="md:hidden absolute top-[30.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
             >
               <div
-                className="flex flex-col items-center justify-center rounded-[20px] border border-white/65 bg-white/25 px-6 py-3 text-center backdrop-blur-md shadow-[0_8px_32px_rgba(14,32,52,0.12)]"
+                className="flex flex-col items-center justify-center rounded-[20px] border-[1.8px] border-[#E8A731] bg-white/25 px-6 py-3 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_8px_32px_rgba(14,32,52,0.12)]"
                 style={{ fontFamily: 'var(--font-quantifier)' }}
               >
                 <span className="tabular-nums text-[2.25rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
