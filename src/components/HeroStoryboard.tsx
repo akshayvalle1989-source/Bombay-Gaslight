@@ -37,6 +37,8 @@ const FRAME1_BLOCKOUT_WORDS = [
   { text: 'flame.', italic: true, line: 1 },
 ]
 
+const SHUTTER_SLAT_COUNT = 12
+
 const STAGE_META = [
   { id: 'stove', label: 'Blue flame', accent: '#38bdf8', progress: 0.0 },
   { id: 'spread', label: 'The spread', accent: '#dc5042', progress: 0.56 },
@@ -72,6 +74,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const mobileBlockWordCurtainRefs = useRef<(HTMLSpanElement | null)[]>([])
     const mobileFrame2WordsWrapRef = useRef<HTMLDivElement>(null)
     const mobileFrame2WordRefs = useRef<(HTMLSpanElement | null)[]>([])
+    const mobileShutterWrapRef = useRef<HTMLDivElement>(null)
+    const mobileShutterSlatRefs = useRef<(HTMLDivElement | null)[]>([])
     const ticketsRailRef = useRef<HTMLDivElement>(null)
     const doorNotesRef = useRef<HTMLDivElement>(null)
     const frame3CopyRef = useRef<HTMLDivElement>(null)
@@ -245,14 +249,56 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         })
 
         /* ================================================================== */
-        /* [0 → 18] FRAME 1: "Blue flame first." → reveal Frame 2 bare center */
+        /* [0 → 18] FRAME 1 -> FRAME 2                                        */
+        /* - Mobile (<768px): Exact Osmo 12-slat horizontal shutter wipe      */
+        /* - Desktop (>=768px): Original smooth crossfade (untouched)         */
         /* ================================================================== */
-        tl.to(frame1HintRef.current, { opacity: 0, y: -12, duration: 5, ease: 'power1.in' }, 1)
-        tl.to(frame1CopyRef.current, { opacity: 0, y: -26, duration: 10, ease: 'power2.in' }, 7)
+        const shutterSlats = mobileShutterSlatRefs.current.filter(Boolean) as HTMLDivElement[]
+        if (mobileShutterWrapRef.current && shutterSlats.length > 0) {
+          gsap.set(mobileShutterWrapRef.current, { opacity: 1 })
+          gsap.set(shutterSlats, { scaleY: 0, transformOrigin: 'bottom center' })
+        }
 
-        // Smooth transition into Frame 2 base (center stove + open upper cabinets, NO side appliances yet, NO text tag!)
-        tl.to(frame2WrapRef.current, { opacity: 1, duration: 12, ease: 'power2.inOut' }, 8)
-        tl.to(frame1WrapRef.current, { opacity: 0, scale: 0.985, duration: 11, ease: 'power2.inOut' }, 10)
+        tl.to(frame1HintRef.current, { opacity: 0, y: -12, duration: 5, ease: 'power1.in' }, 1)
+
+        if (isMobileViewport && shutterSlats.length > 0) {
+          // 1. Close venetian shutter slats bottom-to-top over Frame 1
+          tl.to(
+            shutterSlats,
+            {
+              scaleY: 1,
+              transformOrigin: 'bottom center',
+              duration: 5.5,
+              stagger: { each: 0.45, from: 'end' },
+              ease: 'power2.inOut',
+            },
+            5
+          )
+          // 2. Swap Frame 1 -> Frame 2 cleanly while shutter is closed
+          tl.set(frame1CopyRef.current, { opacity: 0 }, 13.5)
+          tl.set(frame1WrapRef.current, { opacity: 0 }, 13.5)
+          tl.set(frame2WrapRef.current, { opacity: 1 }, 13.5)
+          // 3. Open venetian shutter slats bottom-to-top revealing Frame 2
+          tl.to(
+            shutterSlats,
+            {
+              scaleY: 0,
+              transformOrigin: 'top center',
+              duration: 5.5,
+              stagger: { each: 0.45, from: 'end' },
+              ease: 'power2.inOut',
+            },
+            14
+          )
+          if (mobileShutterWrapRef.current) {
+            tl.set(mobileShutterWrapRef.current, { opacity: 0 }, 24.5)
+          }
+        } else {
+          tl.to(frame1CopyRef.current, { opacity: 0, y: -26, duration: 10, ease: 'power2.in' }, 7)
+          // Smooth transition into Frame 2 base (center stove + open upper cabinets, NO side appliances yet, NO text tag!)
+          tl.to(frame2WrapRef.current, { opacity: 1, duration: 12, ease: 'power2.inOut' }, 8)
+          tl.to(frame1WrapRef.current, { opacity: 0, scale: 0.985, duration: 11, ease: 'power2.inOut' }, 10)
+        }
 
         /* ================================================================== */
         /* [19 → 39] LEFT WING ARRIVES FROM LEFT (kettle, mixer, lantern)     */
@@ -427,12 +473,17 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* - Desktop (>=768px): Original hero-2-stove.jpg (untouched)     */}
             {/* ============================================================== */}
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
-              {/* Mobile-only full-screen 4K polka-dot stove */}
+              {/* Mobile-only full-screen 4K polka-dot stove with glossy marigold gaslighter */}
               <div className="md:hidden absolute inset-0 overflow-hidden">
                 <img
                   src="/images/mobile-hero-stove-4k.jpg"
-                  alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame"
+                  alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame and marigold gaslighter"
                   className="h-full w-full object-cover object-center"
+                />
+                {/* Interactive diagonal wave lines gliding subtly across Frame 1 */}
+                <InteractiveWaveLines
+                  strokeColor="rgba(255, 250, 240, 0.24)"
+                  className="z-10"
                 />
                 {/* Subtle pulsing electric-blue flame glow locked to the lit left burner */}
                 <div
@@ -753,15 +804,15 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Mobile-only "Before everything, the flame." pushed up above the stove with Osmo block-out reveal */}
+            {/* Mobile-only "Before everything, the flame." pushed up above the stove with Osmo block-out reveal -> #E8A731 marigold */}
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
               className="md:hidden absolute top-[14%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center"
             >
               <h1
-                className="font-editorial text-[clamp(2rem,7.6vw,2.75rem)] leading-[1.06] font-black tracking-[-0.03em] text-[#fffaf2]"
-                style={{ textShadow: '0 4px 20px rgba(15, 36, 56, 0.28)' }}
+                className="font-editorial text-[clamp(2rem,7.6vw,2.75rem)] leading-[1.06] font-black tracking-[-0.03em] text-[#E8A731]"
+                style={{ textShadow: '0 4px 18px rgba(15, 36, 56, 0.24)' }}
               >
                 {[0, 1].map((lineIdx) => (
                   <span key={lineIdx} className="block">
@@ -790,7 +841,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               mobileBlockWordCurtainRefs.current[idx] = el
                             }}
                             style={{
-                              backgroundColor: '#f4cf5d',
+                              backgroundColor: '#fffaf2',
                               transform: 'scaleY(0)',
                               transformOrigin: 'bottom center',
                             }}
@@ -873,6 +924,29 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           >
             <span>Scroll to build</span>
             <ArrowDown className="h-3.5 w-3.5 shrink-0 animate-bounce text-[#8b3e1b]" />
+          </div>
+
+          {/* Mobile-only Osmo 12-slat horizontal shutter transition (Frame 1 -> Frame 2) */}
+          <div
+            ref={mobileShutterWrapRef}
+            aria-hidden="true"
+            className="pointer-events-none md:hidden absolute inset-0 z-[26] flex flex-col overflow-hidden"
+          >
+            {Array.from({ length: SHUTTER_SLAT_COUNT }).map((_, i) => (
+              <div
+                key={`shutter-${i}`}
+                ref={(el) => {
+                  mobileShutterSlatRefs.current[i] = el
+                }}
+                className="flex-1 will-change-transform"
+                style={{
+                  backgroundColor: '#c4bdb0',
+                  boxShadow: 'inset 0 -1px 0 rgba(70, 62, 48, 0.14)',
+                  transform: 'scaleY(0)',
+                  transformOrigin: 'bottom center',
+                }}
+              />
+            ))}
           </div>
 
           {/* ================================================================ */}

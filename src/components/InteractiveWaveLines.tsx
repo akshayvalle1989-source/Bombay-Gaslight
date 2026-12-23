@@ -7,7 +7,17 @@ import { useEffect, useRef } from 'react'
  * - Smoothly warps/ripples away from touch/pointer drag on mobile
  * - Respects prefers-reduced-motion
  */
-export function InteractiveWaveLines() {
+interface InteractiveWaveLinesProps {
+  /** Optional custom stroke color (defaults to subtle deep blue-slate for light backdrops) */
+  strokeColor?: string
+  /** Optional extra classes (defaults to behind hero content) */
+  className?: string
+}
+
+export function InteractiveWaveLines({
+  strokeColor = 'rgba(22, 33, 62, 0.13)',
+  className = 'z-0',
+}: InteractiveWaveLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -89,7 +99,7 @@ export function InteractiveWaveLines() {
       const radius = Math.max(130, width * 0.42)
 
       ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(22, 33, 62, 0.13)'
+      ctx.strokeStyle = strokeColor
 
       for (let i = -2; i < lineCount; i++) {
         const baseY = i * spacing - diagExtra * 0.45
@@ -149,13 +159,16 @@ export function InteractiveWaveLines() {
       window.removeEventListener('touchend', onPointerEnd)
       window.removeEventListener('pointerleave', onPointerEnd)
     }
-  }, [])
+  }, [strokeColor])
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full md:hidden"
+      className={[
+        'pointer-events-none absolute inset-0 h-full w-full md:hidden',
+        className,
+      ].join(' ')}
     />
   )
 }
