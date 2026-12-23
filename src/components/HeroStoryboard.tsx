@@ -35,6 +35,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     // Stage layers
     const frame1WrapRef = useRef<HTMLDivElement>(null)
     const frame2WrapRef = useRef<HTMLDivElement>(null)
+    const frame2CanvasRef = useRef<HTMLDivElement>(null)
     const frame2BaseRef = useRef<HTMLImageElement>(null)
     const frame2LeftWingRef = useRef<HTMLDivElement>(null)
     const frame2RightWingRef = useRef<HTMLDivElement>(null)
@@ -84,9 +85,22 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
       if (!track) return
 
       const ctx = gsap.context(() => {
+        // Mobile-only horizontal camera pan helper (clamped strictly so zero empty edges ever show!)
+        const getMobilePanX = (targetNormX: number) => {
+          if (window.innerWidth >= 768) return 0
+          const canvasEl = frame2CanvasRef.current
+          if (!canvasEl) return 0
+          const elWidth = canvasEl.getBoundingClientRect().width
+          const vpWidth = window.innerWidth
+          const maxShift = Math.max(0, (elWidth - vpWidth) / 2)
+          const desiredShift = (0.5 - targetNormX) * elWidth
+          return Math.max(-maxShift, Math.min(maxShift, desiredShift))
+        }
+
         /* ---------------------- Initial Start State ---------------------- */
         gsap.set(frame1WrapRef.current, { opacity: 1, scale: 1 })
         gsap.set(frame2WrapRef.current, { opacity: 0, scale: 1.0, yPercent: 0 })
+        gsap.set(frame2CanvasRef.current, { xPercent: -50, yPercent: -50, x: 0 })
         gsap.set(frame2BaseRef.current, { opacity: 1 })
         // Left appliances (kettle, mixer grinder, brass lantern) staged off-screen LEFT
         gsap.set(frame2LeftWingRef.current, { xPercent: -38, opacity: 0 })
@@ -113,6 +127,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             start: 'top top',
             end: 'bottom bottom',
             scrub: 0.68,
+            invalidateOnRefresh: true,
             onUpdate: (self) => {
               const p = self.progress
               if (scrollProgressRef.current) {
@@ -137,7 +152,13 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
         /* ================================================================== */
         /* [19 → 39] LEFT WING ARRIVES FROM LEFT (kettle, mixer, lantern)     */
+        /*           On mobile, camera glides left so every wing plays live!  */
         /* ================================================================== */
+        tl.to(
+          frame2CanvasRef.current,
+          { x: () => getMobilePanX(0.19), duration: 12, ease: 'power2.inOut' },
+          18
+        )
         tl.to(
           frame2LeftWingRef.current,
           { opacity: 1, duration: 5, ease: 'power1.out' },
@@ -151,8 +172,13 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
         /* ================================================================== */
         /* [39 → 59] RIGHT WING ARRIVES FROM RIGHT + STICKY NOTES FROM TOP    */
-        /*           into the EXACT MIDDLE between both upper cabinets!       */
+        /*           On mobile, camera pans right to follow right wing!       */
         /* ================================================================== */
+        tl.to(
+          frame2CanvasRef.current,
+          { x: () => getMobilePanX(0.80), duration: 14, ease: 'power2.inOut' },
+          36
+        )
         tl.to(
           frame2RightWingRef.current,
           { opacity: 1, duration: 5, ease: 'power1.out' },
@@ -176,7 +202,12 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           38
         )
 
-        // Seamless full-frame photographic lock & live steam once both wings land cleanly
+        // Seamless full-frame photographic lock, live steam & re-center camera
+        tl.to(
+          frame2CanvasRef.current,
+          { x: 0, duration: 9, ease: 'power2.inOut' },
+          55
+        )
         tl.to(frame2FullLockRef.current, { opacity: 1, duration: 7, ease: 'power2.out' }, 54)
         tl.to(frame2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 54)
 
@@ -310,8 +341,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             {/* difference-keyed Left & Right appliance swoops (ZERO boxes!)   */}
             {/* ============================================================== */}
             <div ref={frame2WrapRef} className="absolute inset-0 will-change-transform">
-              {/* Responsive 16:9 canvas keeps every pixel locked & uncropped on mobile */}
-              <div className="hero-stage-canvas overflow-hidden">
+              {/* Full-bleed 16:9 canvas (pans horizontally on mobile so left/right swoops stay center-screen) */}
+              <div ref={frame2CanvasRef} className="hero-stage-canvas overflow-hidden will-change-transform">
                 {/* Clean base plate: open cabinets, sunlit wall, real marble + center stove, cooker & copper pan (full handle!) */}
                 <img
                   ref={frame2BaseRef}
@@ -397,11 +428,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   className="h-full w-full object-cover"
                 />
 
-                {/* Recipe sticky notes taped directly onto the open cream cabinet doors */}
+                {/* Recipe sticky notes taped directly onto the open cream cabinet doors (desktop) */}
                 <div
                   ref={doorNotesRef}
                   aria-label="Recipe notes stuck to cabinet doors"
-                  className="pointer-events-none absolute inset-0"
+                  className="pointer-events-none hidden md:block absolute inset-0"
                 >
                   {[
                     {
@@ -568,8 +599,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Centered cleanly above the stove burners on both mobile and desktop */}
-            <div className="absolute top-[22%] left-1/2 w-full max-w-[330px] -translate-x-1/2 -translate-y-1/2 px-3 text-center sm:max-w-[520px] sm:px-8 md:top-[44%] md:max-w-[1280px]">
+            {/* Centered cleanly in the open blue wall band directly above the stove burners */}
+            <div className="absolute top-[41%] left-1/2 w-full max-w-[330px] -translate-x-1/2 -translate-y-1/2 px-3 text-center sm:max-w-[520px] sm:px-8 md:top-[44%] md:max-w-[1280px]">
               <h1
                 className="font-editorial text-[clamp(2rem,7.2vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b] md:text-[clamp(2.25rem,4.3vw,4.35rem)]"
                 style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
@@ -621,6 +652,31 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               ref={frame3SubRef}
               className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left will-change-transform"
             >
+              {/* Mobile-only compact tappable recipe notes strip so all 3 recipes remain accessible */}
+              <div className="flex w-full items-stretch justify-center gap-2 md:hidden">
+                {RECIPE_NOTES.map((note) => {
+                  const isAdded = addedTicket === note.number
+                  return (
+                    <button
+                      key={`mob-door-${note.number}`}
+                      type="button"
+                      onClick={() => handleTicketClick(note)}
+                      className="recipe-ticket pointer-events-auto flex-1 cursor-pointer px-2 pt-2 pb-2.5 text-left shadow-md active:scale-95 transition-transform"
+                    >
+                      <span className="block text-[8px] font-bold tracking-[0.04em] text-[#c54b35]">
+                        #{note.number}
+                      </span>
+                      <span className="font-hand mt-0.5 block text-[12px] leading-[1.02] font-bold text-[#1d2d4e]">
+                        {note.title}
+                      </span>
+                      <span className="mt-1 block text-[8.5px] font-bold text-[#8b3e1b]">
+                        {isAdded ? 'Added ✓' : note.priceLabel}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
               <p className="max-w-sm rounded-xl bg-[#e6eef8]/88 px-3.5 py-2 text-[12.5px] font-medium text-[#16213e] backdrop-blur-sm md:text-[13px]">
                 Kettle, sandwich maker, mixer grinder, toaster, cooker &amp; gold cutlery—ready to show off.
               </p>
