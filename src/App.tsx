@@ -108,6 +108,7 @@ export function App() {
 
       <HeroStoryboard
         ref={heroRef}
+        preloaderDone={!showPreloader}
         onShopClick={scrollToShop}
         onAddRecipeBundle={handleAddRecipeBundle}
       />

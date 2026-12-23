@@ -7,6 +7,7 @@
   --font-marquee: "Marcellus", Georgia, "Times New Roman", serif;
   --font-stamp: "Anton", Impact, "Arial Narrow", sans-serif;
   --font-nav: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-quantifier: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
 @layer base {

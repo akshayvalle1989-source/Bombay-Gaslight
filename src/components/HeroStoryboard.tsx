@@ -13,9 +13,21 @@ export interface HeroStoryboardHandle {
 }
 
 interface HeroStoryboardProps {
+  preloaderDone: boolean
   onShopClick: () => void
   onAddRecipeBundle: (bundleIds: string[], title: string) => void
 }
+
+const FRAME2_TYPEWRITER_WORDS = [
+  'Every',
+  'Flame,',
+  'Every',
+  'Pan,',
+  'Every',
+  'Spare.',
+  'All',
+  'Here.',
+]
 
 const STAGE_META = [
   { id: 'stove', label: 'Blue flame', accent: '#38bdf8', progress: 0.0 },
@@ -24,9 +36,10 @@ const STAGE_META = [
 ]
 
 export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardProps>(
-  function HeroStoryboard({ onShopClick, onAddRecipeBundle }, ref) {
+  function HeroStoryboard({ preloaderDone, onShopClick, onAddRecipeBundle }, ref) {
     const [activeStage, setActiveStage] = useState(0)
     const [addedTicket, setAddedTicket] = useState<string | null>(null)
+    const [legacyYears, setLegacyYears] = useState(0)
 
     const trackRef = useRef<HTMLElement>(null)
     const parallaxRef = useRef<HTMLDivElement>(null)
@@ -45,10 +58,61 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     // Typography & UI refs
     const frame1CopyRef = useRef<HTMLDivElement>(null)
     const frame1HintRef = useRef<HTMLDivElement>(null)
+    const mobileQuantifierRef = useRef<HTMLDivElement>(null)
+    const mobileFrame1HeadlineRef = useRef<HTMLDivElement>(null)
+    const mobileFrame2WordsWrapRef = useRef<HTMLDivElement>(null)
+    const mobileFrame2WordRefs = useRef<(HTMLSpanElement | null)[]>([])
     const ticketsRailRef = useRef<HTMLDivElement>(null)
     const doorNotesRef = useRef<HTMLDivElement>(null)
     const frame3CopyRef = useRef<HTMLDivElement>(null)
     const frame3SubRef = useRef<HTMLDivElement>(null)
+
+    // Mobile-only Frame 1 post-preloader intro:
+    // 1) Black glass numeric quantifier counts 0+ -> 75+ (matching reference video)
+    // 2) "Before everything, the flame." glides upward from off-screen bottom beneath the stove
+    useEffect(() => {
+      if (!preloaderDone) return
+      if (window.innerWidth >= 768) return
+
+      const counter = { val: 0 }
+      const qEl = mobileQuantifierRef.current
+      const hEl = mobileFrame1HeadlineRef.current
+
+      const tl = gsap.timeline()
+
+      if (qEl) {
+        tl.fromTo(
+          qEl,
+          { opacity: 0, y: 18, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'power3.out' },
+          0
+        )
+      }
+
+      tl.to(
+        counter,
+        {
+          val: 75,
+          duration: 1.25,
+          ease: 'power3.out',
+          onUpdate: () => setLegacyYears(Math.round(counter.val)),
+        },
+        0.05
+      )
+
+      if (hEl) {
+        tl.fromTo(
+          hEl,
+          { y: '48vh', opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.92, ease: 'power3.out' },
+          0.22
+        )
+      }
+
+      return () => {
+        tl.kill()
+      }
+    }, [preloaderDone])
 
     // Subtle real-time 2.5D mouse parallax across the whole viewport (desktop fine pointer only)
     useEffect(() => {
@@ -101,10 +165,25 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         // Sticky notes staged off-screen TOP, horizontally dead-center between both cabinets
         gsap.set(ticketsRailRef.current, { y: '-140%', opacity: 0, pointerEvents: 'none' })
 
+        const isMobileViewport = window.innerWidth < 768
+        const f2Words = mobileFrame2WordRefs.current.filter(Boolean) as HTMLSpanElement[]
+
         gsap.set(frame1CopyRef.current, { opacity: 1, y: 0 })
         gsap.set(frame1HintRef.current, { opacity: 1, y: 0 })
         gsap.set(doorNotesRef.current, { opacity: 0, pointerEvents: 'none' })
-        gsap.set(frame3CopyRef.current, { opacity: 0, y: 26, scale: 0.96 })
+        if (mobileFrame2WordsWrapRef.current) {
+          gsap.set(mobileFrame2WordsWrapRef.current, { opacity: 0 })
+        }
+        if (f2Words.length > 0) {
+          gsap.set(f2Words, { opacity: 0, y: 12, filter: 'blur(4px)' })
+        }
+        // On mobile, Frame 3 headline enters from off-screen top; desktop stays untouched
+        gsap.set(
+          frame3CopyRef.current,
+          isMobileViewport
+            ? { opacity: 0, y: '-36vh', scale: 0.98 }
+            : { opacity: 0, y: 26, scale: 0.96 }
+        )
         gsap.set(frame3SubRef.current, { opacity: 0, y: 18, pointerEvents: 'none' })
 
         const tl = gsap.timeline({
@@ -176,6 +255,27 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           38
         )
 
+        // Mobile-only Apple-style word-by-word typewriter reveal below Frame 2 animation
+        if (isMobileViewport && mobileFrame2WordsWrapRef.current && f2Words.length > 0) {
+          tl.to(
+            mobileFrame2WordsWrapRef.current,
+            { opacity: 1, duration: 3, ease: 'none' },
+            28
+          )
+          tl.to(
+            f2Words,
+            {
+              opacity: 1,
+              y: 0,
+              filter: 'blur(0px)',
+              duration: 5.5,
+              stagger: 2.8,
+              ease: 'power2.out',
+            },
+            29
+          )
+        }
+
         // Seamless full-frame photographic lock & live steam once both wings land cleanly
         tl.to(frame2FullLockRef.current, { opacity: 1, duration: 7, ease: 'power2.out' }, 54)
         tl.to(frame2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 54)
@@ -193,6 +293,13 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           { y: '-125%', opacity: 0, pointerEvents: 'none', duration: 10, ease: 'power2.in' },
           64
         )
+        if (isMobileViewport && mobileFrame2WordsWrapRef.current) {
+          tl.to(
+            mobileFrame2WordsWrapRef.current,
+            { opacity: 0, y: 12, duration: 7, ease: 'power2.in' },
+            64
+          )
+        }
 
         // True camera dolly zoom-out: Frame 2 recedes away, Frame 3 pulls out from close-up
         tl.to(
@@ -214,8 +321,14 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         // Frame 3 Headline: "Gaslight your indecisions away."
         tl.to(
           frame3CopyRef.current,
-          { opacity: 1, y: 0, scale: 1, duration: 11, ease: 'power3.out' },
-          76
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: isMobileViewport ? 14 : 11,
+            ease: 'power3.out',
+          },
+          isMobileViewport ? 72 : 76
         )
         tl.to(
           frame3SubRef.current,
@@ -562,16 +675,43 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           </div>
 
           {/* ================================================================ */}
-          {/* FRAME 1 Copy Overlay ("Before everything, the flame.")           */}
+          {/* FRAME 1 Copy Overlay                                             */}
+          {/* - Mobile: Black glass "75+ Years" quantifier above stove,        */}
+          {/*   "Before everything, the flame." glides up beneath stove,       */}
+          {/*   description box hidden, scroll hint kept.                      */}
+          {/* - Desktop: Original centered headline & caption (untouched).     */}
           {/* ================================================================ */}
           <div
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Centered cleanly above the stove burners on both mobile and desktop */}
-            <div className="absolute top-[22%] left-1/2 w-full max-w-[330px] -translate-x-1/2 -translate-y-1/2 px-3 text-center sm:max-w-[520px] sm:px-8 md:top-[44%] md:max-w-[1280px]">
+            {/* Mobile-only frosted black glass numeric quantifier (matches reference video) */}
+            <div
+              ref={mobileQuantifierRef}
+              style={{ opacity: 0 }}
+              className="md:hidden absolute top-[19%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+            >
+              <div
+                className="flex flex-col items-center justify-center rounded-[20px] border border-white/25 bg-[#0b0b0b]/78 px-7 py-4 text-center backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.24)]"
+                style={{ fontFamily: 'var(--font-quantifier)' }}
+              >
+                <span className="tabular-nums text-[2.45rem] font-semibold leading-none tracking-[-0.02em] text-[#f7f2e8]">
+                  {legacyYears}+
+                </span>
+                <span className="mt-1.5 whitespace-nowrap text-[0.95rem] font-medium leading-snug tracking-[0.01em] text-[#f0e8da]/92">
+                  Years of Service and Legacy
+                </span>
+              </div>
+            </div>
+
+            {/* Mobile-only "Before everything, the flame." sliding up from bottom beneath the stove */}
+            <div
+              ref={mobileFrame1HeadlineRef}
+              style={{ opacity: 0 }}
+              className="md:hidden absolute top-[73.5%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center will-change-transform"
+            >
               <h1
-                className="font-editorial text-[clamp(2rem,7.2vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b] md:text-[clamp(2.25rem,4.3vw,4.35rem)]"
+                className="font-editorial text-[clamp(1.85rem,6.8vw,2.6rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
                 style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
               >
                 Before everything,{' '}
@@ -579,11 +719,47 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </h1>
             </div>
 
-            <div className="mx-auto flex max-w-xs flex-col items-center text-center md:mx-0 md:items-end md:self-end md:text-right">
-              <p className="rounded-xl bg-[#e6eef8]/84 px-3.5 py-2 text-[12.5px] md:text-[13.5px] font-medium leading-snug text-[#16213e] backdrop-blur-sm">
+            {/* Desktop-only original headline (completely untouched) */}
+            <div className="hidden md:block absolute top-[44%] left-1/2 w-full max-w-[1280px] -translate-x-1/2 -translate-y-1/2 px-8 text-center">
+              <h1
+                className="font-editorial text-[clamp(2.25rem,4.3vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
+                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
+              >
+                Before everything,{' '}
+                <span className="italic whitespace-nowrap">the flame.</span>
+              </h1>
+            </div>
+
+            {/* Stovetop description box: hidden on mobile, kept on desktop */}
+            <div className="hidden md:flex mx-0 flex-col items-end self-end text-right max-w-xs">
+              <p className="rounded-xl bg-[#e6eef8]/84 px-3.5 py-2 text-[13.5px] font-medium leading-snug text-[#16213e] backdrop-blur-sm">
                 Three forged brass burners meet toughened obsidian glass—instant heat, crisp control.
               </p>
             </div>
+          </div>
+
+          {/* Mobile-only Frame 2 Apple-style word-by-word typewriter line beneath the animation */}
+          <div
+            ref={mobileFrame2WordsWrapRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none md:hidden absolute top-[76%] left-1/2 z-20 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
+          >
+            <p
+              className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#8b3e1b]"
+              style={{ textShadow: '0 4px 18px rgba(226, 235, 247, 0.92)' }}
+            >
+              {FRAME2_TYPEWRITER_WORDS.map((word, idx) => (
+                <span
+                  key={`${word}-${idx}`}
+                  ref={(el) => {
+                    mobileFrame2WordRefs.current[idx] = el
+                  }}
+                  className="inline-block mr-[0.26em] last:mr-0 will-change-[opacity,transform,filter]"
+                >
+                  {word}
+                </span>
+              ))}
+            </p>
           </div>
 
           {/* Frame 1 gentle scroll prompt */}
@@ -599,7 +775,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           {/* FRAME 3 Copy Overlay: "Gaslight your indecisions away."          */}
           {/* (replaces "Open every door.")                                    */}
           {/* ================================================================ */}
-          <div className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-between px-5 pt-10 pb-8 sm:px-8 md:justify-end md:pt-22 md:pb-12">
+          <div className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-between px-5 pt-[16svh] pb-8 sm:px-8 md:justify-end md:pt-22 md:pb-12">
             <div
               ref={frame3CopyRef}
               className="flex justify-center text-center will-change-transform md:mb-auto md:mt-auto md:pt-32"
