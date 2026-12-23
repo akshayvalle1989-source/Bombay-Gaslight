@@ -20,6 +20,7 @@ interface NavItem {
   image: string
   imageAlt: string
   imageScale?: number
+  href?: string
   action: () => void
 }
 
@@ -174,6 +175,7 @@ export function Navbar({
         ariaLabel: 'Bulk and Corporate',
         image: '/images/about-image-1.jpg',
         imageAlt: 'Bombay Gaslight showroom shelves stocked for bulk orders',
+        href: 'https://airtable.com/appIRu3Ib0Vh2uXYD/shrOCGXINTnWVdud1',
         action: onBulkCorporateClick,
       },
       {
@@ -683,6 +685,84 @@ export function Navbar({
               {navItems.map((item, idx) => {
                 const isHovered = hoveredId === item.id
                 const dimOthers = hoveredId !== null && !isHovered
+                const sharedClass =
+                  'group relative flex cursor-pointer items-center py-[0.06em] text-left uppercase focus-visible:outline-none'
+                const sharedStyle = {
+                  fontFamily: 'var(--font-nav)',
+                  fontSize: 'clamp(2.1rem, 4.35vw, 4.35rem)',
+                  lineHeight: 0.9,
+                  letterSpacing: '-0.015em',
+                }
+                const innerContent = (
+                  <span className="block overflow-hidden py-[0.04em]">
+                    <span
+                      ref={(el) => {
+                        linkInnerRefs.current[idx] = el
+                      }}
+                      className="relative flex items-center will-change-transform"
+                    >
+                      {/* Sliding chunky Monument arrow */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-[0.14em] left-0 flex items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        style={{
+                          color: COLORS.ivory,
+                          width: '0.78em',
+                          height: '0.68em',
+                          opacity: isHovered ? 1 : 0,
+                          transform: isHovered
+                            ? 'translate3d(0, 0, 0) scale(1)'
+                            : 'translate3d(-115%, 0, 0) scale(0.82)',
+                        }}
+                      >
+                        <MonumentArrow className="h-full w-full" />
+                      </span>
+
+                      {/* Label shifts cleanly rightward on hover */}
+                      <span
+                        className="block transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        style={{
+                          color: isHovered ? COLORS.ivory : COLORS.cream,
+                          opacity: dimOthers ? 0.45 : 1,
+                          transform: isHovered
+                            ? 'translate3d(0.94em, 0, 0)'
+                            : 'translate3d(0, 0, 0)',
+                        }}
+                      >
+                        {item.lines.map((line, lIdx) => (
+                          <span key={lIdx} className="block whitespace-nowrap">
+                            {line}
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                  </span>
+                )
+
+                if (item.href) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onMouseEnter={() => {
+                        setHoveredId(item.id)
+                        setActiveImageId(item.id)
+                      }}
+                      onMouseLeave={() => setHoveredId(null)}
+                      onFocus={() => {
+                        setHoveredId(item.id)
+                        setActiveImageId(item.id)
+                      }}
+                      onBlur={() => setHoveredId(null)}
+                      aria-label={item.ariaLabel}
+                      className={sharedClass}
+                      style={sharedStyle}
+                    >
+                      {innerContent}
+                    </a>
+                  )
+                }
+
                 return (
                   <button
                     key={item.id}
@@ -699,58 +779,10 @@ export function Navbar({
                     }}
                     onBlur={() => setHoveredId(null)}
                     aria-label={item.ariaLabel}
-                    className="group relative flex cursor-pointer items-center py-[0.06em] text-left uppercase focus-visible:outline-none"
-                    style={{
-                      fontFamily: 'var(--font-nav)',
-                      fontSize: 'clamp(2.1rem, 4.35vw, 4.35rem)',
-                      lineHeight: 0.9,
-                      letterSpacing: '-0.015em',
-                    }}
+                    className={sharedClass}
+                    style={sharedStyle}
                   >
-                    {/* Overflow mask container for Monument vertical slot-reveal */}
-                    <span className="block overflow-hidden py-[0.04em]">
-                      <span
-                        ref={(el) => {
-                          linkInnerRefs.current[idx] = el
-                        }}
-                        className="relative flex items-center will-change-transform"
-                      >
-                        {/* Sliding chunky Monument arrow */}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute top-[0.14em] left-0 flex items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                          style={{
-                            color: COLORS.ivory,
-                            width: '0.78em',
-                            height: '0.68em',
-                            opacity: isHovered ? 1 : 0,
-                            transform: isHovered
-                              ? 'translate3d(0, 0, 0) scale(1)'
-                              : 'translate3d(-115%, 0, 0) scale(0.82)',
-                          }}
-                        >
-                          <MonumentArrow className="h-full w-full" />
-                        </span>
-
-                        {/* Label shifts cleanly rightward on hover */}
-                        <span
-                          className="block transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                          style={{
-                            color: isHovered ? COLORS.ivory : COLORS.cream,
-                            opacity: dimOthers ? 0.45 : 1,
-                            transform: isHovered
-                              ? 'translate3d(0.94em, 0, 0)'
-                              : 'translate3d(0, 0, 0)',
-                          }}
-                        >
-                          {item.lines.map((line, lIdx) => (
-                            <span key={lIdx} className="block whitespace-nowrap">
-                              {line}
-                            </span>
-                          ))}
-                        </span>
-                      </span>
-                    </span>
+                    {innerContent}
                   </button>
                 )
               })}
