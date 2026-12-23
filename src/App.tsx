@@ -7,6 +7,7 @@ import { BurnTransition } from './components/BurnTransition'
 import { AboutSection } from './components/AboutSection'
 import { Footer } from './components/Footer'
 import { CartDrawer, type CartEntry } from './components/CartDrawer'
+import { BulkOrderModal } from './components/BulkOrderModal'
 import { PRODUCTS, type ProductItem } from './data/products'
 
 export function App() {
@@ -14,6 +15,7 @@ export function App() {
   const [showPreloader, setShowPreloader] = useState(true)
   const [cart, setCart] = useState<CartEntry[]>([])
   const [cartOpen, setCartOpen] = useState(false)
+  const [bulkModalOpen, setBulkModalOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
   const showToast = (msg: string) => {
@@ -78,8 +80,7 @@ export function App() {
   }
 
   const handleBulkCorporate = () => {
-    scrollToContact()
-    showToast('Bulk & corporate orders — hello@bombaygaslight.in')
+    setBulkModalOpen(true)
   }
 
   const handleWeddingGifting = () => {
@@ -135,6 +136,11 @@ export function App() {
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemove}
         onClear={() => setCart([])}
+      />
+
+      <BulkOrderModal
+        open={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
       />
 
       {/* Subtle floating cart toast */}
