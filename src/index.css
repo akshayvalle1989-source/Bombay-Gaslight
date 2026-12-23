@@ -37,7 +37,8 @@
   );
 }
 
-/* Responsive 16:9 stage canvas: crisp halo-free edge-to-edge fit on mobile (<768px),
+/* Responsive 16:9 stage canvas: zero box shadow, tight smooth cosine edge feather on mobile (<768px)
+   so each frame blends seamlessly into the backdrop & wave lines without extending, zooming, or ghosting;
    full-bleed cover on desktop (>=768px). */
 .hero-stage-canvas {
   position: absolute;
@@ -46,9 +47,24 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   transform: translate(-50%, -50%);
-  box-shadow:
-    0 18px 38px -18px rgba(22, 33, 62, 0.24),
-    0 -12px 30px -20px rgba(22, 33, 62, 0.14);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.42) 2%,
+    black 5.5%,
+    black 94%,
+    rgba(0, 0, 0, 0.42) 97.5%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.42) 2%,
+    black 5.5%,
+    black 94%,
+    rgba(0, 0, 0, 0.42) 97.5%,
+    transparent 100%
+  );
 }
 
 @media (min-width: 768px) {
@@ -57,7 +73,8 @@
     width: auto;
     min-width: 100%;
     min-height: 100%;
-    box-shadow: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
