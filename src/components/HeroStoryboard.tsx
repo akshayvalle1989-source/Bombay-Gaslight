@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
-import { InteractiveWaveLines } from './InteractiveWaveLines'
+import { InteractiveWaveLines, type WaveObstacle } from './InteractiveWaveLines'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -38,6 +38,19 @@ const FRAME1_BLOCKOUT_WORDS = [
 ]
 
 const SHUTTER_SLAT_COUNT = 12
+
+/**
+ * Exact normalized obstacle ellipses matching mobile-hero-stove-4k.jpg (9:16 locked box)
+ * so the interactive wave lines smoothly bend around the flame, stove, hose, and gaslighter.
+ */
+const FRAME1_WAVE_OBSTACLES: WaveObstacle[] = [
+  // Lit flame tongue rising from left burner
+  { cx: 0.34, cy: 0.49, rx: 0.145, ry: 0.115 },
+  // Entire black-and-yellow polka-dot 3-burner stove body + knobs + orange gas hose
+  { cx: 0.53, cy: 0.635, rx: 0.54, ry: 0.145 },
+  // Glossy marigold gaslighter resting beneath the stove
+  { cx: 0.60, cy: 0.805, rx: 0.35, ry: 0.068 },
+]
 
 const STAGE_META = [
   { id: 'stove', label: 'Blue flame', accent: '#38bdf8', progress: 0.0 },
@@ -483,26 +496,12 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     className="h-full w-full object-cover object-center"
                   />
 
-                  {/* SVG mask tracing the exact flame, stove, gas hose & marigold gaslighter so wave lines pass strictly UNDER them */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-10"
-                    style={{
-                      WebkitMaskImage:
-                        'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 900 1600\' preserveAspectRatio=\'none\'%3E%3Cdefs%3E%3Cfilter id=\'b\'%3E%3CfeGaussianBlur stdDeviation=\'10\'/%3E%3C/filter%3E%3C/defs%3E%3Crect width=\'900\' height=\'1600\' fill=\'white\'/%3E%3Cg fill=\'black\' filter=\'url(%23b)\'%3E%3Cellipse cx=\'310\' cy=\'810\' rx=\'105\' ry=\'195\'/%3E%3Cpolygon points=\'48,890 120,835 760,790 865,865 865,1035 315,1215 48,1085\'/%3E%3Cpath d=\'M515,1090 Q690,1145 920,1085\' stroke=\'black\' stroke-width=\'48\' fill=\'none\' stroke-linecap=\'round\'/%3E%3Cline x1=\'310\' y1=\'1350\' x2=\'775\' y2=\'1225\' stroke=\'black\' stroke-width=\'82\' stroke-linecap=\'round\'/%3E%3C/g%3E%3C/svg%3E")',
-                      maskImage:
-                        'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 900 1600\' preserveAspectRatio=\'none\'%3E%3Cdefs%3E%3Cfilter id=\'b\'%3E%3CfeGaussianBlur stdDeviation=\'10\'/%3E%3C/filter%3E%3C/defs%3E%3Crect width=\'900\' height=\'1600\' fill=\'white\'/%3E%3Cg fill=\'black\' filter=\'url(%23b)\'%3E%3Cellipse cx=\'310\' cy=\'810\' rx=\'105\' ry=\'195\'/%3E%3Cpolygon points=\'48,890 120,835 760,790 865,865 865,1035 315,1215 48,1085\'/%3E%3Cpath d=\'M515,1090 Q690,1145 920,1085\' stroke=\'black\' stroke-width=\'48\' fill=\'none\' stroke-linecap=\'round\'/%3E%3Cline x1=\'310\' y1=\'1350\' x2=\'775\' y2=\'1225\' stroke=\'black\' stroke-width=\'82\' stroke-linecap=\'round\'/%3E%3C/g%3E%3C/svg%3E")',
-                      WebkitMaskSize: '100% 100%',
-                      maskSize: '100% 100%',
-                      WebkitMaskRepeat: 'no-repeat',
-                      maskRepeat: 'no-repeat',
-                    }}
-                  >
-                    <InteractiveWaveLines
-                      strokeColor="rgba(255, 250, 240, 0.28)"
-                      className="z-10"
-                    />
-                  </div>
+                  {/* Interactive wave lines mathematically deflected to flow around the flame, stove, hose & marigold gaslighter */}
+                  <InteractiveWaveLines
+                    strokeColor="rgba(255, 250, 240, 0.28)"
+                    className="z-10"
+                    obstacles={FRAME1_WAVE_OBSTACLES}
+                  />
 
                   {/* Subtle pulsing electric-blue flame glow locked to the lit left burner */}
                   <div

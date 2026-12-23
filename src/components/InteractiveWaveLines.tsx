@@ -1,22 +1,37 @@
 import { useEffect, useRef } from 'react'
 
-/**
- * Mobile-only interactive diagonal wave lines background inspired by
- * osmo-interactive-wave-lines-background-1440x900.mp4.
- * - Sweeping diagonal hairline curves with gentle continuous sine drift
- * - Smoothly warps/ripples away from touch/pointer drag on mobile
- * - Respects prefers-reduced-motion
- */
+export interface WaveObstacle {
+  /** Normalized horizontal center (0..1) */
+  cx: number
+  /** Normalized vertical center (0..1) */
+  cy: number
+  /** Normalized horizontal radius (0..1) */
+  rx: number
+  /** Normalized vertical radius (0..1) */
+  ry: number
+}
+
 interface InteractiveWaveLinesProps {
   /** Optional custom stroke color (defaults to subtle deep blue-slate for light backdrops) */
   strokeColor?: string
   /** Optional extra classes (defaults to behind hero content) */
   className?: string
+  /** Optional elliptical regions that wave lines smoothly bend around instead of crossing */
+  obstacles?: WaveObstacle[]
 }
 
+/**
+ * Mobile-only interactive diagonal wave lines background inspired by
+ * osmo-interactive-wave-lines-background-1440x900.mp4.
+ * - Sweeping diagonal hairline curves with gentle continuous sine drift
+ * - Smoothly warps/ripples away from touch/pointer drag on mobile
+ * - Optional obstacle streamline deflection so lines flow completely around hero subjects
+ * - Respects prefers-reduced-motion
+ */
 export function InteractiveWaveLines({
   strokeColor = 'rgba(22, 33, 62, 0.13)',
   className = 'z-0',
+  obstacles,
 }: InteractiveWaveLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -76,6 +91,52 @@ export function InteractiveWaveLines({
       pointer.targetStrength = 0
     }
 
+    const hasObstacles = Boolean(obstacles && obstacles.length > 0)
+
+    const deflectAroundObstacles = (
+      x: number,
+      y: number,
+      lineDirs: number[]
+    ): number => {
+      if (!obstacles || obstacles.length === 0) return y
+      let outY = y
+
+      for (let k = 0; k < obstacles.length; k++) {
+        const obs = obstacles[k]
+        const ocx = obs.cx * width
+        const ocy = obs.cy * height
+        const orx = obs.rx * width
+        const ory = obs.ry * height
+
+        const nx = (x - ocx) / orx
+        if (Math.abs(nx) >= 1.38) continue
+
+        // Smooth horizontal bell taper so streamlines start bending gracefully before reaching the subject
+        const horizEnv = Math.exp(-nx * nx * 1.45)
+        const ny = (outY - ocy) / ory
+
+        // Hard envelope height at this X coordinate for the obstacle
+        const insideSpan = Math.max(0, 1 - nx * nx * 0.92)
+        const targetClearY = Math.sqrt(insideSpan) * ory * 1.08
+
+        // Consistent per-line side choice prevents any single line from jumping through the stove
+        const dir = lineDirs[k]
+        const softField = Math.exp(-ny * ny * 0.48) * horizEnv * ory * 0.95
+
+        outY += dir * softField
+
+        if (Math.abs(nx) < 1.04) {
+          if (dir < 0 && outY > ocy - targetClearY) {
+            outY = ocy - targetClearY
+          } else if (dir > 0 && outY < ocy + targetClearY) {
+            outY = ocy + targetClearY
+          }
+        }
+      }
+
+      return outY
+    }
+
     const draw = () => {
       if (!reducedMotion) {
         time += 0.012
@@ -92,7 +153,7 @@ export function InteractiveWaveLines({
       const spacing = Math.max(26, Math.min(38, width * 0.085))
       const diagExtra = height * 0.52
       const lineCount = Math.ceil((height + diagExtra * 2) / spacing)
-      const segments = Math.max(36, Math.ceil(width / 12))
+      const segments = Math.max(hasObstacles ? 68 : 36, Math.ceil(width / (hasObstacles ? 7 : 12)))
 
       const px = pointer.x * width
       const py = pointer.y * height
@@ -103,6 +164,15 @@ export function InteractiveWaveLines({
 
       for (let i = -2; i < lineCount; i++) {
         const baseY = i * spacing - diagExtra * 0.45
+
+        // Compute which side (above/below) this entire line passes around each obstacle
+        const lineDirs = hasObstacles && obstacles
+          ? obstacles.map((obs) => {
+              const centerY = baseY - obs.cx * (height * 0.42)
+              return centerY >= obs.cy * height ? 1 : -1
+            })
+          : []
+
         ctx.beginPath()
 
         for (let s = 0; s <= segments; s++) {
@@ -126,6 +196,11 @@ export function InteractiveWaveLines({
               const ripple = Math.sin(dist * 0.045 - time * 4) * 12
               y += ((dy >= 0 ? 1 : -1) * 26 + ripple) * influence
             }
+          }
+
+          // Streamline deflection so lines gracefully flow AROUND the stove, flame, hose & lighter
+          if (hasObstacles) {
+            y = deflectAroundObstacles(x, y, lineDirs)
           }
 
           if (s === 0) ctx.moveTo(x, y)
@@ -159,7 +234,7 @@ export function InteractiveWaveLines({
       window.removeEventListener('touchend', onPointerEnd)
       window.removeEventListener('pointerleave', onPointerEnd)
     }
-  }, [strokeColor])
+  }, [strokeColor, obstacles])
 
   return (
     <canvas
