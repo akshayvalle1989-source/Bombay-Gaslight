@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
 import { InteractiveWaveLines, type WavePoint } from './InteractiveWaveLines'
-import { Frame2CleanPlateLayers } from './Frame2CleanPlateLayers'
 import { VideoWatermarkHeal } from './VideoWatermarkHeal'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -36,7 +35,7 @@ const FRAME2_HEADLINE_WORDS = [
   { text: 'Gaslight', italic: false, line: 0 },
   { text: 'your', italic: false, line: 0 },
   { text: 'indecisions', italic: true, line: 1 },
-  { text: 'away.', italic: false, line: 1 },
+  { text: 'away!', italic: false, line: 1 },
 ]
 
 const FRAME1_BLOCKOUT_WORDS = [
@@ -91,12 +90,12 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame1WrapRef = useRef<HTMLDivElement>(null)
     const frame2WrapRef = useRef<HTMLDivElement>(null)
     const mobileF2WrapRef = useRef<HTMLDivElement>(null)
-    const mobileF2StoveRef = useRef<HTMLCanvasElement>(null)
-    const mobileF2LeftItemsRef = useRef<HTMLCanvasElement>(null)
     const mobileF2FullRef = useRef<HTMLImageElement>(null)
     const mobileF2SteamRef = useRef<HTMLDivElement>(null)
+    const mobileF2FlameRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineWordRefs = useRef<(HTMLSpanElement | null)[]>([])
+    const mobileF2CursorRef = useRef<HTMLSpanElement>(null)
     const mobileStackBackdropRef = useRef<HTMLDivElement>(null)
     const mobileStackAccentRef = useRef<HTMLDivElement>(null)
     const mobileF3WrapRef = useRef<HTMLDivElement>(null)
@@ -249,13 +248,13 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           yPercent: 0,
           borderRadius: 0,
         })
-        gsap.set(mobileF2StoveRef.current, { xPercent: 78, opacity: 1 })
-        gsap.set(mobileF2LeftItemsRef.current, { xPercent: -78, opacity: 1 })
-        gsap.set(mobileF2FullRef.current, { opacity: 0 })
+        gsap.set(mobileF2FullRef.current, { opacity: 1, scale: 1.07, y: 18 })
         gsap.set(mobileF2SteamRef.current, { opacity: 0 })
+        gsap.set(mobileF2FlameRef.current, { opacity: 0 })
         gsap.set(mobileF2HeadlineRef.current, { opacity: 0 })
+        gsap.set(mobileF2CursorRef.current, { opacity: 0 })
         if (f2HeadlineWords.length > 0) {
-          gsap.set(f2HeadlineWords, { opacity: 0, y: 14, filter: 'blur(5px)' })
+          gsap.set(f2HeadlineWords, { opacity: 0, y: 10, filter: 'blur(4px)' })
         }
         gsap.set(mobileStackBackdropRef.current, { opacity: 0 })
         gsap.set(mobileStackAccentRef.current, {
@@ -326,70 +325,48 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
         /* ================================================================== */
         /* [0 → 18] FRAME 1 -> FRAME 2                                        */
-        /* - Mobile (<768px): Exact Osmo 12-slat horizontal shutter wipe      */
+        /* - Mobile (<768px): Shutter removed — continuous stove-pivot        */
+        /*   levitation directly into the 9:16 Amalfi stone-arch kitchen!     */
         /* - Desktop (>=768px): Original smooth crossfade (untouched)         */
         /* ================================================================== */
         const shutterSlats = mobileShutterSlatRefs.current.filter(Boolean) as HTMLDivElement[]
-        if (mobileShutterWrapRef.current && shutterSlats.length > 0) {
-          gsap.set(mobileShutterWrapRef.current, { opacity: 1 })
+        if (mobileShutterWrapRef.current) {
+          gsap.set(mobileShutterWrapRef.current, { opacity: 0 })
+        }
+        if (shutterSlats.length > 0) {
           gsap.set(shutterSlats, { scaleY: 0, transformOrigin: 'bottom center' })
         }
 
         tl.to(frame1HintRef.current, { opacity: 0, y: -12, duration: 5, ease: 'power1.in' }, 1)
 
-        if (isMobileViewport && shutterSlats.length > 0) {
-          // 1. Close venetian shutter slats bottom-to-top over Frame 1
+        if (isMobileViewport) {
+          // 1. Frame 1 copy clears quickly while the stove gently levitates up & scales down to land
+          tl.to(frame1CopyRef.current, { opacity: 0, y: -22, duration: 7, ease: 'power2.in' }, 4)
           tl.to(
-            shutterSlats,
-            {
-              scaleY: 1,
-              transformOrigin: 'bottom center',
-              duration: 5.5,
-              stagger: { each: 0.45, from: 'end' },
-              ease: 'power2.inOut',
-            },
-            5
+            frame1WrapRef.current,
+            { y: '-8vh', scale: 0.88, opacity: 0, duration: 15, ease: 'power2.inOut' },
+            6
           )
-          // 2. Swap Frame 1 -> new mobile butter-yellow Frame 2 cleanly while shutter is closed
-          tl.set(frame1CopyRef.current, { opacity: 0 }, 13.5)
-          tl.set(frame1WrapRef.current, { opacity: 0 }, 13.5)
-          tl.set(mobileF2WrapRef.current, { opacity: 1 }, 13.5)
-          // 3. Open venetian shutter slats bottom-to-top revealing Frame 2
-          tl.to(
-            shutterSlats,
-            {
-              scaleY: 0,
-              transformOrigin: 'top center',
-              duration: 5.5,
-              stagger: { each: 0.45, from: 'end' },
-              ease: 'power2.inOut',
-            },
-            14
-          )
-          if (mobileShutterWrapRef.current) {
-            tl.set(mobileShutterWrapRef.current, { opacity: 0 }, 24.5)
-          }
 
-          // 4. Clean-Plate Difference-Keyed Utensil Animations (ZERO boxes!):
-          //    Static wall + grill pan + white cabinet + wok + oil + granite counter stay locked!
-          //    - Step 1: Coral-red stove + pots glide cleanly in from RIGHT out of frame
-          //    - Step 2: Upon continued scroll, oven, mixer + jar, plates & orange holder glide in from LEFT
-          //    - Step 3: Seamless 4K master lock + steam + Apple typewriter headline!
+          // 2. Amalfi 9:16 stone-arch kitchen dissolves cleanly in as the stove settles onto the counter
           tl.to(
-            mobileF2StoveRef.current,
-            { xPercent: 0, duration: 14, ease: 'power3.out' },
-            18
+            mobileF2WrapRef.current,
+            { opacity: 1, duration: 12, ease: 'power2.inOut' },
+            9
           )
           tl.to(
-            mobileF2LeftItemsRef.current,
-            { xPercent: 0, duration: 14, ease: 'power3.out' },
-            32
+            mobileF2FullRef.current,
+            { scale: 1, y: 0, duration: 18, ease: 'power3.out' },
+            9
           )
-          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 5, ease: 'power2.out' }, 45)
-          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 46)
 
-          // Apple-style word-by-word typewriter reveal: "Gaslight your indecisions away."
-          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 45)
+          // 3. Burners ignite (pulsing blue glow) & warm steam curls up from the crimson Dutch oven
+          tl.to(mobileF2FlameRef.current, { opacity: 1, duration: 7, ease: 'power2.out' }, 20)
+          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 22)
+
+          // 4. Sunlit butter-yellow typewriter headline inside the open arched window view (1000051385.mp4)
+          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 27)
+          tl.to(mobileF2CursorRef.current, { opacity: 1, duration: 2 }, 27)
           if (f2HeadlineWords.length > 0) {
             tl.to(
               f2HeadlineWords,
@@ -397,13 +374,14 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 opacity: 1,
                 y: 0,
                 filter: 'blur(0px)',
-                duration: 5.5,
-                stagger: 3.1,
+                duration: 6.5,
+                stagger: 3.6,
                 ease: 'power2.out',
               },
-              46
+              28
             )
           }
+          tl.to(mobileF2CursorRef.current, { opacity: 0, duration: 4 }, 48)
 
           // 5. Exact Osmo Stacked Cards Transition (Frame 2 -> Frame 3 Bronze/Steel/Ceramic)
           tl.to(mobileStackBackdropRef.current, { opacity: 1, duration: 5, ease: 'none' }, 56)
@@ -783,63 +761,52 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             />
 
             {/* ============================================================== */}
-            {/* MOBILE-ONLY FRAME 2 (<768px): Seamless 4K butter-yellow scene  */}
-            {/* Zero clip-path boxes — silky photographic ease + Apple type!   */}
+            {/* MOBILE-ONLY FRAME 2 (<768px): 9:16 4K Amalfi Coastal Kitchen   */}
+            {/* Polka-dot stove levitates directly from Frame 1 onto the warm  */}
+            {/* wooden counter, followed by live flame, steam & window text!   */}
             {/* ============================================================== */}
             <div
               ref={mobileF2WrapRef}
-              className="md:hidden absolute inset-0 z-[15] overflow-hidden will-change-transform shadow-[0_26px_70px_rgba(0,0,0,0.4)]"
-              style={{
-                background:
-                  'linear-gradient(180deg, #e7d484 0%, #efe09a 48%, #f3e6a6 100%)',
-              }}
+              className="md:hidden absolute inset-0 z-[15] overflow-hidden will-change-transform shadow-[0_26px_70px_rgba(0,0,0,0.4)] bg-[#2b1f16]"
             >
-              {/* Locked 9:16 static counter & wall base + pure difference-keyed transparent utensil layers */}
+              {/* Locked 9:16 4K Amalfi coastal stone-arch kitchen */}
               <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
-                {/* 1. STATIC CLEAN BASE: yellow wall, grill pan, white cabinet, wok, oil, oven mitts, granite counter & wood */}
-                <img
-                  src="/images/mobile-f2-base-4k.jpg"
-                  alt="Sunlit butter-yellow kitchen wall and empty dark granite countertop"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-                />
-
-                {/* Populates both transparent utensil canvases via runtime pixel-difference matting */}
-                <Frame2CleanPlateLayers
-                  stoveRef={mobileF2StoveRef}
-                  leftItemsRef={mobileF2LeftItemsRef}
-                />
-
-                {/* 2. PURE TRANSPARENT STOVE LAYER: glides in from RIGHT out of frame (zero box!) */}
-                <canvas
-                  ref={mobileF2StoveRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
-                />
-
-                {/* 3. PURE TRANSPARENT LEFT UTENSILS LAYER: oven, mixer + jar, plates & orange holder glide in from LEFT */}
-                <canvas
-                  ref={mobileF2LeftItemsRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
-                />
-
-                {/* 4. Final full 4K master lock restores crispest native pixels once both layers land */}
                 <img
                   ref={mobileF2FullRef}
-                  src="/images/mobile-f2-full-4k.jpg"
-                  alt="Bombay Gaslight curated kitchen scene"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                  src="/images/mobile-f2-amalfi-4k.jpg"
+                  alt="Rustic stone-arch kitchen overlooking the Amalfi Coast with black-and-yellow polka-dot gas stove, steaming red Dutch oven, sage green skillet, kettle, toaster oven, blender, and utensils"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
                 />
 
-                {/* Soft continuous steam wisps rising over the green Dutch oven pot */}
+                {/* Pulsing electric-blue flame glow locked beneath the red Dutch oven pot */}
+                <div
+                  ref={mobileF2FlameRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                >
+                  <div
+                    className="flame-glow-pulse absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
+                    style={{
+                      left: '38.5%',
+                      top: '71.4%',
+                      width: '18%',
+                      height: '4.5%',
+                      background:
+                        'radial-gradient(ellipse at center, rgba(56,189,248,0.68) 0%, rgba(14,165,233,0.18) 60%, rgba(56,189,248,0) 85%)',
+                    }}
+                  />
+                </div>
+
+                {/* Soft continuous steam wisps rising from the crimson red Dutch oven pot toward the open arched window */}
                 <div
                   ref={mobileF2SteamRef}
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
                 >
                   {[
-                    { left: '76%', top: '42%', delay: '0s', w: '14%', h: '12%' },
-                    { left: '82%', top: '40%', delay: '1.3s', w: '12%', h: '11%' },
+                    { left: '36%', top: '57%', delay: '0s', w: '16%', h: '14%' },
+                    { left: '41%', top: '53%', delay: '1.35s', w: '14%', h: '13%' },
+                    { left: '34%', top: '60%', delay: '2.5s', w: '13%', h: '12%' },
                   ].map((w, i) => (
                     <span
                       key={`mf2-steam-${i}`}
@@ -850,46 +817,57 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                         height: w.h,
                         animationDelay: w.delay,
                         background:
-                          'radial-gradient(ellipse at center, rgba(255,252,240,0.48) 0%, rgba(255,252,240,0) 72%)',
+                          'radial-gradient(ellipse at center, rgba(255,252,244,0.54) 0%, rgba(255,252,244,0) 72%)',
                       }}
                       className="steam-wisp absolute rounded-full blur-xl"
                     />
                   ))}
                 </div>
-              </div>
 
-              {/* Top Headline: Apple-style word-by-word typewriter reveal on clean upper yellow wall */}
-              <div
-                ref={mobileF2HeadlineRef}
-                style={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[13.5%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
-              >
-                <h2
-                  className="font-editorial text-[clamp(2.2rem,8.2vw,2.95rem)] leading-[1.02] font-black tracking-[-0.03em] text-[#741c32]"
-                  style={{ textShadow: '0 4px 18px rgba(243, 230, 164, 0.55)' }}
+                {/* Sunlit butter-yellow typewriter headline inside the open arched window view (matches 1000051385.mp4) */}
+                <div
+                  ref={mobileF2HeadlineRef}
+                  style={{ opacity: 0 }}
+                  className="pointer-events-none absolute top-[43%] left-1/2 z-10 w-[56%] -translate-x-1/2 -translate-y-1/2 text-center"
                 >
-                  {[0, 1].map((lineIdx) => (
-                    <span key={lineIdx} className="block">
-                      {FRAME2_HEADLINE_WORDS.map((word, idx) => {
-                        if (word.line !== lineIdx) return null
-                        return (
-                          <span
-                            key={`${word.text}-${idx}`}
-                            ref={(el) => {
-                              mobileF2HeadlineWordRefs.current[idx] = el
-                            }}
-                            className={[
-                              'inline-block mr-[0.22em] last:mr-0 will-change-[opacity,transform,filter]',
-                              word.italic ? 'italic' : '',
-                            ].join(' ')}
-                          >
-                            {word.text}
-                          </span>
-                        )
-                      })}
-                    </span>
-                  ))}
-                </h2>
+                  <h2
+                    className="font-editorial text-[clamp(1.6rem,6.2vw,2.2rem)] leading-[1.08] font-black tracking-[-0.025em] text-[#f4cf5d]"
+                    style={{
+                      textShadow:
+                        '0 3px 16px rgba(22, 18, 12, 0.52), 0 1px 4px rgba(22, 18, 12, 0.42)',
+                    }}
+                  >
+                    {[0, 1].map((lineIdx) => (
+                      <span key={lineIdx} className="block whitespace-nowrap">
+                        {FRAME2_HEADLINE_WORDS.map((word, idx) => {
+                          if (word.line !== lineIdx) return null
+                          const isLastWord = idx === FRAME2_HEADLINE_WORDS.length - 1
+                          return (
+                            <span
+                              key={`${word.text}-${idx}`}
+                              ref={(el) => {
+                                mobileF2HeadlineWordRefs.current[idx] = el
+                              }}
+                              className={[
+                                'inline-block mr-[0.22em] last:mr-0 will-change-[opacity,transform,filter]',
+                                word.italic ? 'italic' : '',
+                              ].join(' ')}
+                            >
+                              {word.text}
+                              {isLastWord && (
+                                <span
+                                  ref={mobileF2CursorRef}
+                                  aria-hidden="true"
+                                  className="ml-[3px] inline-block h-[0.82em] w-[3px] align-middle rounded-[1px] bg-[#f4cf5d] animate-pulse"
+                                />
+                              )}
+                            </span>
+                          )
+                        })}
+                      </span>
+                    ))}
+                  </h2>
+                </div>
               </div>
             </div>
 
