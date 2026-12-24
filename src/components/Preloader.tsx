@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { InteractiveWaveLines } from './InteractiveWaveLines'
 
 interface PreloaderProps {
   /** Called once the angled chevron curtain finishes opening so the site is interactive */
@@ -33,7 +34,98 @@ const DISTRESS_MASK_URI = (() => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 })()
 
-function WordmarkLockup({ color }: { color: string }) {
+/**
+ * Runtime luma-keyed Ionic Greek pillar cutout:
+ * Converts pure #000000 black background of /images/ionic-pillar-cream.jpg to TRUE
+ * transparent alpha so there is zero black/white box regardless of CSS stacking contexts
+ * (GSAP transforms/opacity) on desktop Chrome, Safari, Firefox, and mobile.
+ */
+function IonicPillarCutout({
+  variant,
+  flipped = false,
+}: {
+  variant: 'dark' | 'light'
+  flipped?: boolean
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      if (cancelled) return
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const w = img.naturalWidth
+      const h = img.naturalHeight
+      if (!w || !h) return
+
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return
+
+      ctx.drawImage(img, 0, 0, w, h)
+      const imgData = ctx.getImageData(0, 0, w, h)
+      const px = imgData.data
+
+      // Target tint for dark variant over initial cream backdrop: Cabernet burgundy (#741c32)
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i]
+        const g = px[i + 1]
+        const b = px[i + 2]
+        const maxC = Math.max(r, g, b)
+
+        if (maxC <= 12) {
+          px[i + 3] = 0
+          continue
+        }
+
+        // Smooth edge alpha transition right out of pure black
+        const alphaNorm = maxC < 38 ? (maxC - 12) / 26 : 1
+        const smoothA = alphaNorm * alphaNorm * (3 - 2 * alphaNorm)
+        px[i + 3] = Math.round(smoothA * 255)
+
+        if (variant === 'dark') {
+          // Map cream luminance (0..1) into sculpted Cabernet burgundy shading
+          const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255
+          const shade = 0.42 + lum * 0.68
+          px[i] = Math.min(255, Math.round(116 * shade))
+          px[i + 1] = Math.min(255, Math.round(28 * shade))
+          px[i + 2] = Math.min(255, Math.round(50 * shade))
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0)
+    }
+    img.src = '/images/ionic-pillar-cream.jpg'
+    return () => {
+      cancelled = true
+    }
+  }, [variant])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="block w-auto shrink-0 select-none pointer-events-none"
+      style={{
+        height: '2.25em',
+        aspectRatio: '2 / 3',
+        transform: flipped ? 'scaleX(-1)' : undefined,
+      }}
+    />
+  )
+}
+
+function WordmarkLockup({
+  color,
+  variant,
+}: {
+  color: string
+  variant: 'dark' | 'light'
+}) {
   const maskStyle: React.CSSProperties = {
     color,
     fontFamily: 'var(--font-stamp)',
@@ -47,32 +139,41 @@ function WordmarkLockup({ color }: { color: string }) {
 
   return (
     <div
-      className="flex flex-col items-center justify-center leading-[0.84] tracking-[-0.015em] uppercase select-none"
-      style={{ fontSize: 'clamp(3.15rem, 13.5vw, 9.6rem)' }}
+      className="flex items-center justify-center gap-2 sm:gap-5 md:gap-7 select-none"
+      style={{ fontSize: 'clamp(2.45rem, 11.2vw, 8.6rem)' }}
     >
-      {/* Row 1: BOMBAY */}
-      <span className="block" style={maskStyle}>
-        BOMBAY
-      </span>
+      {/* Left Classical Greek Ionic Pillar */}
+      <IonicPillarCutout variant={variant} />
 
-      {/* Row 2: GASLIGH + upright real gaslighter image locked seamlessly as "T" */}
-      <div className="flex items-end justify-center -mt-[0.04em]">
+      {/* Center stacked BOMBAY / GASLIGHT wordmark */}
+      <div className="flex flex-col items-center justify-center leading-[0.84] tracking-[-0.015em] uppercase">
+        {/* Row 1: BOMBAY */}
         <span className="block" style={maskStyle}>
-          GASLIGH
+          BOMBAY
         </span>
-        <img
-          src="/images/gaslighter-t.png"
-          alt=""
-          aria-hidden="true"
-          className="block w-auto shrink-0 select-none pointer-events-none"
-          style={{
-            height: '0.94em',
-            marginLeft: '-0.03em',
-            marginBottom: '0.01em',
-            filter: 'drop-shadow(0 8px 16px rgba(10, 22, 12, 0.36))',
-          }}
-        />
+
+        {/* Row 2: GASLIGH + upright real gaslighter image locked seamlessly as "T" */}
+        <div className="flex items-end justify-center -mt-[0.04em]">
+          <span className="block" style={maskStyle}>
+            GASLIGH
+          </span>
+          <img
+            src="/images/gaslighter-t.png"
+            alt=""
+            aria-hidden="true"
+            className="block w-auto shrink-0 select-none pointer-events-none"
+            style={{
+              height: '0.94em',
+              marginLeft: '-0.03em',
+              marginBottom: '0.01em',
+              filter: 'drop-shadow(0 8px 16px rgba(10, 22, 12, 0.36))',
+            }}
+          />
+        </div>
       </div>
+
+      {/* Right Classical Greek Ionic Pillar (mirrored for regal symmetry) */}
+      <IonicPillarCutout variant={variant} flipped />
     </div>
   )
 }
@@ -275,73 +376,95 @@ export function Preloader({ onComplete }: PreloaderProps) {
         }}
       />
 
-      {/* 2. Rising textured Green & Cream chevron curtain (replaces Monument orange) */}
+      {/* 2. Rising heritage green curtain with cream interactive wave lines (replaces chevrons) */}
       <div
         ref={curtainRef}
         aria-hidden="true"
-        className="absolute inset-0 will-change-[clip-path]"
+        className="absolute inset-0 overflow-hidden will-change-[clip-path]"
         style={{
           backgroundColor: '#1f5e27',
-          backgroundImage: 'url(/images/preloader-chevron.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
         }}
       >
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 80% 70% at 50% 50%, rgba(18,58,24,0.12) 0%, rgba(12,42,17,0.34) 100%)',
+              'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(42,118,52,0.42) 0%, rgba(12,42,17,0.48) 100%)',
           }}
+        />
+        <InteractiveWaveLines
+          alwaysVisible
+          strokeColor="rgba(244, 237, 224, 0.34)"
+          className="z-0"
         />
       </div>
 
-      {/* 3. Left / Right angled chevron split panels for the Monument-style exit reveal */}
+      {/* 3. Left / Right angled split panels with matching cream interactive wave lines */}
       <div
         ref={leftSplitRef}
         aria-hidden="true"
-        className="absolute inset-0 will-change-transform"
+        className="absolute inset-0 overflow-hidden will-change-transform"
         style={{
           clipPath: 'polygon(0% 0%, 56% 0%, 44% 50%, 56% 100%, 0% 100%)',
           backgroundColor: '#1f5e27',
-          backgroundImage: 'url(/images/preloader-chevron.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
         }}
-      />
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(42,118,52,0.42) 0%, rgba(12,42,17,0.48) 100%)',
+          }}
+        />
+        <InteractiveWaveLines
+          alwaysVisible
+          strokeColor="rgba(244, 237, 224, 0.34)"
+          className="z-0"
+        />
+      </div>
       <div
         ref={rightSplitRef}
         aria-hidden="true"
-        className="absolute inset-0 will-change-transform"
+        className="absolute inset-0 overflow-hidden will-change-transform"
         style={{
           clipPath: 'polygon(55.5% 0%, 100% 0%, 100% 100%, 55.5% 100%, 43.5% 50%)',
           backgroundColor: '#1f5e27',
-          backgroundImage: 'url(/images/preloader-chevron.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
         }}
-      />
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(42,118,52,0.42) 0%, rgba(12,42,17,0.48) 100%)',
+          }}
+        />
+        <InteractiveWaveLines
+          alwaysVisible
+          strokeColor="rgba(244, 237, 224, 0.34)"
+          className="z-0"
+        />
+      </div>
 
       {/* 4. Dark green Loading / % micro-labels visible while cream backdrop shows */}
       <div
         ref={labelsDarkRef}
-        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-between px-6 sm:px-10 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#1f4d26]"
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-between px-4 sm:px-10 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#1f4d26]"
       >
         <span>Loading</span>
         <span className="tabular-nums">{percent}%</span>
       </div>
 
-      {/* 5. Warm cream Loading / % micro-labels flipping in once green chevron passes */}
+      {/* 5. Warm cream Loading / % micro-labels flipping in once green wave curtain passes */}
       <div
         ref={labelsLightRef}
-        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-between px-6 sm:px-10 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#f4ede0]"
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-between px-4 sm:px-10 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#f4ede0]"
       >
         <span>Loading</span>
         <span className="tabular-nums">{percent}%</span>
       </div>
 
-      {/* 6. Stacked Monument-placed distressed "BOMBAY GASLIGHT" wordmark with real gaslighter as "T" */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6 sm:px-14">
+      {/* 6. Stacked distressed "BOMBAY GASLIGHT" wordmark flanked by classical Greek Ionic pillars */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-3 sm:px-12">
         <div
           ref={storefrontRef}
           className="relative will-change-transform"
@@ -350,12 +473,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
         >
           {/* Cabernet burgundy (#741c32) visible over warm cream backdrop */}
           <div ref={wordmarkDarkRef}>
-            <WordmarkLockup color="#741c32" />
+            <WordmarkLockup color="#741c32" variant="dark" />
           </div>
 
-          {/* Warm Monument cream (#f4ede0) flipped in as green chevron curtain passes midline */}
+          {/* Warm Monument cream (#f4ede0) flipped in as green wave curtain passes midline */}
           <div ref={wordmarkLightRef} className="absolute inset-0">
-            <WordmarkLockup color="#f4ede0" />
+            <WordmarkLockup color="#f4ede0" variant="light" />
           </div>
         </div>
       </div>

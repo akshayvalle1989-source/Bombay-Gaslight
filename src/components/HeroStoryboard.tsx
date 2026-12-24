@@ -5,6 +5,7 @@ import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
 import { InteractiveWaveLines, type WavePoint } from './InteractiveWaveLines'
 import { Frame2CleanPlateLayers } from './Frame2CleanPlateLayers'
+import { VideoWatermarkHeal } from './VideoWatermarkHeal'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -99,6 +100,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const mobileStackBackdropRef = useRef<HTMLDivElement>(null)
     const mobileStackAccentRef = useRef<HTMLDivElement>(null)
     const mobileF3WrapRef = useRef<HTMLDivElement>(null)
+    const mobileF3VideoRef = useRef<HTMLVideoElement>(null)
     const mobileF3CopyRef = useRef<HTMLDivElement>(null)
     const frame2BaseRef = useRef<HTMLImageElement>(null)
     const frame2LeftWingRef = useRef<HTMLDivElement>(null)
@@ -731,17 +733,22 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               />
 
               {/* Full-screen native 1080p 9:16 orbiting bronze cookware + real water caustics & steam */}
-              <video
-                src="/images/mobile-f3-bronze-1080p.mp4"
-                poster="/images/mobile-f3-bronze-4k.jpg"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with rippling water reflections and rising steam"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-              />
+              <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                <video
+                  ref={mobileF3VideoRef}
+                  src="/images/mobile-f3-bronze-1080p.mp4"
+                  poster="/images/mobile-f3-bronze-4k.jpg"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with rippling water reflections and rising steam"
+                  className="h-full w-full object-cover object-center"
+                />
+                {/* Seamless live water patch removes bottom-right Gemini sparkle with zero crop */}
+                <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
+              </div>
 
               {/* Headline above the bronze dinner set (clean upper emerald wall) */}
               <div

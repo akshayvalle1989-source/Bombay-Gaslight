@@ -9,6 +9,8 @@ interface InteractiveWaveLinesProps {
   className?: string
   /** Optional normalized (0..1) polygon cutouts cleared with native canvas destination-out */
   cutoutPolygons?: readonly (readonly WavePoint[])[]
+  /** When true, renders on both mobile and desktop (e.g. inside Preloader) */
+  alwaysVisible?: boolean
 }
 
 /**
@@ -23,6 +25,7 @@ export function InteractiveWaveLines({
   strokeColor = 'rgba(22, 33, 62, 0.13)',
   className = 'z-0',
   cutoutPolygons,
+  alwaysVisible = false,
 }: InteractiveWaveLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -201,7 +204,8 @@ export function InteractiveWaveLines({
       ref={canvasRef}
       aria-hidden="true"
       className={[
-        'pointer-events-none absolute inset-0 h-full w-full md:hidden',
+        'pointer-events-none absolute inset-0 h-full w-full',
+        alwaysVisible ? '' : 'md:hidden',
         className,
       ].join(' ')}
     />
