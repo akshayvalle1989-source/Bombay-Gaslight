@@ -924,17 +924,20 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   ))}
                 </div>
 
-                {/* Sunlit butter-yellow typewriter headline inside the open arched window view (matches 1000051385.mp4) */}
+                {/* Flowing calligraphy typewriter headline in yellow (#EFEE32) with orange (#EA580C) contour */}
                 <div
                   ref={mobileF2HeadlineRef}
                   style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-[43%] left-1/2 z-10 w-[56%] -translate-x-1/2 -translate-y-1/2 text-center"
+                  className="pointer-events-none absolute top-[43%] left-1/2 z-10 w-[64%] -translate-x-1/2 -translate-y-1/2 text-center"
                 >
                   <h2
-                    className="font-editorial text-[clamp(1.6rem,6.2vw,2.2rem)] leading-[1.08] font-black tracking-[-0.025em] text-[#f4cf5d]"
+                    className="text-[clamp(1.95rem,7.6vw,2.7rem)] leading-[1.14] font-normal tracking-[0.005em] text-[#EFEE32]"
                     style={{
+                      fontFamily: 'var(--font-script)',
+                      WebkitTextStroke: '3.5px #EA580C',
+                      paintOrder: 'stroke fill',
                       textShadow:
-                        '0 3px 16px rgba(22, 18, 12, 0.52), 0 1px 4px rgba(22, 18, 12, 0.42)',
+                        '0 3px 14px rgba(22, 18, 12, 0.42), 0 1px 4px rgba(234, 88, 12, 0.32)',
                     }}
                   >
                     {[0, 1].map((lineIdx) => (
@@ -948,17 +951,14 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               ref={(el) => {
                                 mobileF2HeadlineWordRefs.current[idx] = el
                               }}
-                              className={[
-                                'inline-block mr-[0.22em] last:mr-0 will-change-[opacity,transform,filter]',
-                                word.italic ? 'italic' : '',
-                              ].join(' ')}
+                              className="inline-block mr-[0.2em] px-[2px] last:mr-0 will-change-[opacity,transform,filter]"
                             >
                               {word.text}
                               {isLastWord && (
                                 <span
                                   ref={mobileF2CursorRef}
                                   aria-hidden="true"
-                                  className="ml-[3px] inline-block h-[0.82em] w-[3px] align-middle rounded-[1px] bg-[#f4cf5d] animate-pulse"
+                                  className="ml-[4px] inline-block h-[0.72em] w-[3px] align-middle rounded-[1px] border border-[#EA580C]/70 bg-[#EFEE32] animate-pulse"
                                 />
                               )}
                             </span>
@@ -1244,10 +1244,10 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[16.5%] left-1/2 w-full max-w-[360px] -translate-x-1/2 -translate-y-1/2 px-2 text-center"
+              className="md:hidden absolute top-[15.5%] left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-1 text-center"
             >
               <h1
-                className="text-[clamp(2.4rem,10.6vw,3.65rem)] leading-[0.98] font-bold uppercase tracking-[0.015em] text-[#EFEE32]"
+                className="leading-[0.98] font-bold uppercase tracking-[0.015em] text-[#EFEE32]"
                 style={{
                   fontFamily: 'var(--font-poster)',
                   WebkitTextStroke: '3.5px #C81E1E',
@@ -1256,14 +1256,23 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 }}
               >
                 {[0, 1].map((lineIdx) => (
-                  <span key={lineIdx} className="block whitespace-nowrap">
+                  <span
+                    key={lineIdx}
+                    className={[
+                      'block whitespace-nowrap',
+                      lineIdx === 0
+                        ? 'text-[clamp(2.75rem,11.8vw,4.05rem)]'
+                        : 'mt-3.5 text-[clamp(1.75rem,7.2vw,2.45rem)]',
+                    ].join(' ')}
+                  >
                     {FRAME1_BLOCKOUT_WORDS.map((word, idx) => {
                       if (word.line !== lineIdx) return null
                       return (
                         <span
                           key={`${word.text}-${idx}`}
                           className={[
-                            'relative inline-block overflow-hidden align-top mr-[0.18em] last:mr-0 px-[4px] py-[2px]',
+                            'relative inline-block overflow-hidden align-top last:mr-0 px-[3px] py-[2px]',
+                            lineIdx === 0 ? 'mr-[0.15em]' : 'mr-[0.2em]',
                             word.italic ? 'pr-[9px]' : '',
                           ].join(' ')}
                         >
@@ -1300,7 +1309,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             <div
               ref={mobileQuantifierRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[32%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+              className="md:hidden absolute top-[34.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
             >
               <div
                 className="flex flex-col items-center justify-center rounded-[14px] border-[1.5px] border-[#E8A731] bg-white/25 px-4 py-1.5 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_6px_22px_rgba(14,32,52,0.12)]"
