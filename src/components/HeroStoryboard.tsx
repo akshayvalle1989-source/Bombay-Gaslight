@@ -91,11 +91,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame2WrapRef = useRef<HTMLDivElement>(null)
     const mobileF2WrapRef = useRef<HTMLDivElement>(null)
     const mobileF2FullRef = useRef<HTMLImageElement>(null)
-    const mobileF2CounterMaskRef = useRef<HTMLDivElement>(null)
+    const mobileF2EmptyRef = useRef<HTMLImageElement>(null)
     const mobileF2FloatingStoveRef = useRef<HTMLDivElement>(null)
     const mobileF2StoveShadowRef = useRef<HTMLDivElement>(null)
-    const mobileF2LeftShutterRef = useRef<HTMLDivElement>(null)
-    const mobileF2RightShutterRef = useRef<HTMLDivElement>(null)
     const mobileF2SteamRef = useRef<HTMLDivElement>(null)
     const mobileF2FlameRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineRef = useRef<HTMLDivElement>(null)
@@ -253,9 +251,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           yPercent: 0,
           borderRadius: 0,
         })
-        gsap.set(mobileF2FullRef.current, { opacity: 1, scale: 1.0, y: 0 })
-        // Warm soft veil hides utensils until the stove lands & window doors swing open
-        gsap.set(mobileF2CounterMaskRef.current, { opacity: 0.94 })
+        // Utensils reveal cleanly over the empty counter right as the stove lands
+        gsap.set(mobileF2FullRef.current, { opacity: 0, scale: 1.0, y: 0 })
+        gsap.set(mobileF2EmptyRef.current, { opacity: 1 })
         // Stove starts scaled down off-screen TOP ready to descend through the 3 scroll beats
         gsap.set(mobileF2FloatingStoveRef.current, {
           y: '-82vh',
@@ -263,9 +261,6 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           opacity: 0,
         })
         gsap.set(mobileF2StoveShadowRef.current, { opacity: 0, scale: 0.45 })
-        // Wooden arched window shutters start CLOSED
-        gsap.set(mobileF2LeftShutterRef.current, { rotateY: 0 })
-        gsap.set(mobileF2RightShutterRef.current, { rotateY: 0 })
         gsap.set(mobileF2SteamRef.current, { opacity: 0 })
         gsap.set(mobileF2FlameRef.current, { opacity: 0 })
         gsap.set(mobileF2HeadlineRef.current, { opacity: 0 })
@@ -357,7 +352,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         tl.to(frame1HintRef.current, { opacity: 0, y: -12, duration: 5, ease: 'power1.in' }, 1)
 
         if (isMobileViewport) {
-          // Crossfade into closed-shutter empty Amalfi Frame 2 space (no shutter wipe transition!)
+          // Crossfade into open-window empty Amalfi Frame 2 space (no shutter wipe transition!)
           tl.to(frame1CopyRef.current, { opacity: 0, y: -20, duration: 6, ease: 'power2.in' }, 3)
           tl.to(frame1WrapRef.current, { opacity: 0, duration: 8, ease: 'power2.inOut' }, 5)
           tl.to(mobileF2WrapRef.current, { opacity: 1, duration: 8, ease: 'power2.inOut' }, 6)
@@ -403,31 +398,21 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             26
           )
 
-          // SCROLL 4 [35 -> 47]: Wooden window doors swing WIDE OPEN & ALL utensils materialize!
+          // SCROLL 4 [35 -> 47]: Right as the stove lands, all utensils on both sides reveal cleanly onto the empty counter!
           tl.to(
-            mobileF2LeftShutterRef.current,
-            { rotateY: -108, duration: 10, ease: 'power3.inOut' },
+            mobileF2FullRef.current,
+            { opacity: 1, duration: 10, ease: 'power2.out' },
             35
-          )
-          tl.to(
-            mobileF2RightShutterRef.current,
-            { rotateY: 108, duration: 10, ease: 'power3.inOut' },
-            35
-          )
-          tl.to(
-            mobileF2CounterMaskRef.current,
-            { opacity: 0, duration: 9, ease: 'power2.out' },
-            36
           )
           tl.to(
             mobileF2FloatingStoveRef.current,
             { opacity: 0, duration: 5, ease: 'none' },
-            42
+            40
           )
           tl.to(
             mobileF2StoveShadowRef.current,
             { opacity: 0, duration: 5, ease: 'none' },
-            42
+            40
           )
           tl.to(mobileF2FlameRef.current, { opacity: 1, duration: 6, ease: 'power2.out' }, 41)
           tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 42)
@@ -835,76 +820,23 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               ref={mobileF2WrapRef}
               className="md:hidden absolute inset-0 z-[15] overflow-hidden will-change-transform shadow-[0_26px_70px_rgba(0,0,0,0.4)] bg-[#2b1f16]"
             >
-              {/* Locked 9:16 4K Amalfi coastal stone-arch kitchen */}
+              {/* Locked 9:16 4K Amalfi coastal stone-arch kitchen (window ALWAYS open, zero blur!) */}
               <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                {/* Base empty sunlit counter with open Amalfi Coast window */}
+                <img
+                  ref={mobileF2EmptyRef}
+                  src="/images/mobile-f2-amalfi-empty-4k.jpg"
+                  alt="Empty rustic wooden kitchen counter with open arched stone window overlooking the Amalfi Coast"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                />
+
+                {/* Full scene with all utensils flanking the stove reveals cleanly as the stove lands */}
                 <img
                   ref={mobileF2FullRef}
                   src="/images/mobile-f2-amalfi-4k.jpg"
                   alt="Rustic stone-arch kitchen overlooking the Amalfi Coast with black-and-yellow polka-dot gas stove, steaming red Dutch oven, sage green skillet, kettle, toaster oven, blender, and utensils"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-opacity"
                 />
-
-                {/* Soft warm rustic veil keeping counter utensils hidden until the stove lands & window doors open */}
-                <div
-                  ref={mobileF2CounterMaskRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-[56%] bottom-[16%] backdrop-blur-[10px]"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(168,128,88,0.28) 0%, rgba(122,82,46,0.72) 48%, rgba(92,58,32,0.82) 100%)',
-                    WebkitMaskImage:
-                      'linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%)',
-                    maskImage:
-                      'linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%)',
-                  }}
-                />
-
-                {/* 3D Wooden Arched Window Shutters (closed during stove drop -> swing wide open on Scroll 4!) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute overflow-hidden"
-                  style={{
-                    left: '29.5%',
-                    right: '29.5%',
-                    top: '24.2%',
-                    height: '39.6%',
-                    borderTopLeftRadius: '110px',
-                    borderTopRightRadius: '110px',
-                    perspective: '900px',
-                  }}
-                >
-                  {/* Left hinged wooden shutter door */}
-                  <div
-                    ref={mobileF2LeftShutterRef}
-                    className="absolute inset-y-0 left-0 w-1/2 origin-left will-change-transform shadow-[inset_-2px_0_6px_rgba(32,18,8,0.45)]"
-                    style={{
-                      background:
-                        'repeating-linear-gradient(90deg, #7e4e2a 0px, #6e4222 14px, #85542f 15px, #724525 28px)',
-                      borderRight: '1px solid rgba(28, 16, 8, 0.55)',
-                      backfaceVisibility: 'hidden',
-                    }}
-                  >
-                    <span className="absolute inset-x-[14%] top-[18%] h-[2px] bg-[#2a1a10]/55" />
-                    <span className="absolute inset-x-[14%] bottom-[22%] h-[2px] bg-[#2a1a10]/55" />
-                    <span className="absolute right-[10%] top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-full bg-[#24160e]/80" />
-                  </div>
-
-                  {/* Right hinged wooden shutter door */}
-                  <div
-                    ref={mobileF2RightShutterRef}
-                    className="absolute inset-y-0 right-0 w-1/2 origin-right will-change-transform shadow-[inset_2px_0_6px_rgba(32,18,8,0.45)]"
-                    style={{
-                      background:
-                        'repeating-linear-gradient(90deg, #724525 0px, #85542f 14px, #6e4222 15px, #7e4e2a 28px)',
-                      borderLeft: '1px solid rgba(28, 16, 8, 0.55)',
-                      backfaceVisibility: 'hidden',
-                    }}
-                  >
-                    <span className="absolute inset-x-[14%] top-[18%] h-[2px] bg-[#2a1a10]/55" />
-                    <span className="absolute inset-x-[14%] bottom-[22%] h-[2px] bg-[#2a1a10]/55" />
-                    <span className="absolute left-[10%] top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-full bg-[#24160e]/80" />
-                  </div>
-                </div>
 
                 {/* Growing landing shadow on the wooden counter underneath the descending stove */}
                 <div
