@@ -1240,30 +1240,31 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             ref={frame1CopyRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
           >
-            {/* Mobile-only "Before everything, the flame." pushed up above the stove with Osmo block-out reveal -> black fill with #E8A731 marigold outline */}
+            {/* Mobile-only "Before everything, the flame." in LA POSTAL condensed font: exact #EFEE32 yellow fill with red contour */}
             <div
               ref={mobileFrame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[14%] left-1/2 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-3 text-center"
+              className="md:hidden absolute top-[16.5%] left-1/2 w-full max-w-[360px] -translate-x-1/2 -translate-y-1/2 px-2 text-center"
             >
               <h1
-                className="font-editorial text-[clamp(2rem,7.6vw,2.75rem)] leading-[1.08] font-black tracking-[-0.025em] text-[#111111]"
+                className="text-[clamp(2.4rem,10.6vw,3.65rem)] leading-[0.98] font-bold uppercase tracking-[0.015em] text-[#EFEE32]"
                 style={{
-                  WebkitTextStroke: '1.6px #E8A731',
+                  fontFamily: 'var(--font-poster)',
+                  WebkitTextStroke: '3.5px #C81E1E',
                   paintOrder: 'stroke fill',
-                  textShadow: '0 4px 16px rgba(14, 32, 52, 0.22)',
+                  textShadow: '0 4px 14px rgba(14, 32, 52, 0.28)',
                 }}
               >
                 {[0, 1].map((lineIdx) => (
-                  <span key={lineIdx} className="block">
+                  <span key={lineIdx} className="block whitespace-nowrap">
                     {FRAME1_BLOCKOUT_WORDS.map((word, idx) => {
                       if (word.line !== lineIdx) return null
                       return (
                         <span
                           key={`${word.text}-${idx}`}
                           className={[
-                            'relative inline-block overflow-hidden align-top mr-[0.22em] last:mr-0 px-[2px]',
-                            word.italic ? 'italic pr-[5px]' : '',
+                            'relative inline-block overflow-hidden align-top mr-[0.18em] last:mr-0 px-[4px] py-[2px]',
+                            word.italic ? 'pr-[9px]' : '',
                           ].join(' ')}
                         >
                           <span
@@ -1271,7 +1272,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               mobileBlockWordTextRefs.current[idx] = el
                             }}
                             style={{ opacity: 0 }}
-                            className="block"
+                            className={['block', word.italic ? '-skew-x-[10deg]' : ''].join(' ')}
                           >
                             {word.text}
                           </span>
@@ -1281,11 +1282,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                               mobileBlockWordCurtainRefs.current[idx] = el
                             }}
                             style={{
-                              backgroundColor: '#E8A731',
+                              backgroundColor: '#C81E1E',
                               transform: 'scaleY(0)',
                               transformOrigin: 'bottom center',
                             }}
-                            className="pointer-events-none absolute inset-y-[5%] inset-x-0 rounded-[2px] will-change-transform"
+                            className="pointer-events-none absolute inset-y-[4%] inset-x-0 rounded-[2px] will-change-transform"
                           />
                         </span>
                       )
@@ -1295,20 +1296,20 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </h1>
             </div>
 
-            {/* Mobile-only transparent frosted glass numeric quantifier with marigold (#E8A731) contour border & black serif text */}
+            {/* Mobile-only compact transparent frosted glass numeric quantifier with marigold (#E8A731) contour border */}
             <div
               ref={mobileQuantifierRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[30.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+              className="md:hidden absolute top-[32%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
             >
               <div
-                className="flex flex-col items-center justify-center rounded-[20px] border-[1.8px] border-[#E8A731] bg-white/25 px-6 py-3 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_8px_32px_rgba(14,32,52,0.12)]"
+                className="flex flex-col items-center justify-center rounded-[14px] border-[1.5px] border-[#E8A731] bg-white/25 px-4 py-1.5 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_6px_22px_rgba(14,32,52,0.12)]"
                 style={{ fontFamily: 'var(--font-quantifier)' }}
               >
-                <span className="tabular-nums text-[2.25rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
+                <span className="tabular-nums text-[1.45rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
                   {legacyYears}+
                 </span>
-                <span className="mt-1 whitespace-nowrap text-[0.9rem] font-medium leading-snug tracking-[0.01em] text-[#1a1a1a]/92">
+                <span className="mt-0.5 whitespace-nowrap text-[0.68rem] font-medium leading-tight tracking-[0.01em] text-[#1a1a1a]/92">
                   Years of Service and Legacy
                 </span>
               </div>
