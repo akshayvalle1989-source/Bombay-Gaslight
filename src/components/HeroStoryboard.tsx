@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
 import { InteractiveWaveLines, type WavePoint } from './InteractiveWaveLines'
+import { Frame2CleanPlateLayers } from './Frame2CleanPlateLayers'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -89,6 +90,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame1WrapRef = useRef<HTMLDivElement>(null)
     const frame2WrapRef = useRef<HTMLDivElement>(null)
     const mobileF2WrapRef = useRef<HTMLDivElement>(null)
+    const mobileF2StoveRef = useRef<HTMLCanvasElement>(null)
+    const mobileF2LeftItemsRef = useRef<HTMLCanvasElement>(null)
     const mobileF2FullRef = useRef<HTMLImageElement>(null)
     const mobileF2SteamRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineRef = useRef<HTMLDivElement>(null)
@@ -244,7 +247,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           yPercent: 0,
           borderRadius: 0,
         })
-        gsap.set(mobileF2FullRef.current, { opacity: 0, scale: 1.08, y: 28 })
+        gsap.set(mobileF2StoveRef.current, { xPercent: 78, opacity: 1 })
+        gsap.set(mobileF2LeftItemsRef.current, { xPercent: -78, opacity: 1 })
+        gsap.set(mobileF2FullRef.current, { opacity: 0 })
         gsap.set(mobileF2SteamRef.current, { opacity: 0 })
         gsap.set(mobileF2HeadlineRef.current, { opacity: 0 })
         if (f2HeadlineWords.length > 0) {
@@ -363,17 +368,26 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             tl.set(mobileShutterWrapRef.current, { opacity: 0 }, 24.5)
           }
 
-          // 4. Seamless, zero-box mobile Frame 2 entrance:
-          //    Smooth photographic ease + gentle upward settle (no sharp clip-path boxes!)
+          // 4. Clean-Plate Difference-Keyed Utensil Animations (ZERO boxes!):
+          //    Static wall + grill pan + white cabinet + wok + oil + granite counter stay locked!
+          //    - First: Coral-red stove + pots glide in from RIGHT out of frame
+          //    - Next: Oven, blue mixer + jar, floral plates & orange holder glide in from LEFT
+          //    - Finally: Seamless 4K master lock + steam + Apple typewriter headline!
           tl.to(
-            mobileF2FullRef.current,
-            { opacity: 1, scale: 1, y: 0, duration: 22, ease: 'power3.out' },
+            mobileF2StoveRef.current,
+            { xPercent: 0, duration: 16, ease: 'power3.out' },
             19
           )
-          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 31)
+          tl.to(
+            mobileF2LeftItemsRef.current,
+            { xPercent: 0, duration: 16, ease: 'power3.out' },
+            29
+          )
+          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 6, ease: 'power2.out' }, 43)
+          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 44)
 
           // Apple-style word-by-word typewriter reveal: "Gaslight your indecisions away."
-          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 28)
+          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 43)
           if (f2HeadlineWords.length > 0) {
             tl.to(
               f2HeadlineWords,
@@ -381,11 +395,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 opacity: 1,
                 y: 0,
                 filter: 'blur(0px)',
-                duration: 7,
-                stagger: 4.2,
+                duration: 5.5,
+                stagger: 3.1,
                 ease: 'power2.out',
               },
-              29
+              44
             )
           }
 
@@ -716,46 +730,45 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 }}
               />
 
+              {/* Full-screen live steaming bronze cookware video (100% edge-to-edge, crisp quality) */}
+              <video
+                src="/images/mobile-f3-bronze.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="Hammered bronze and copper cookware set steaming beneath a warm spotlight"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_62%]"
+              />
+              {/* Subtle top vignette strictly so headline reads crisply against spotlight */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[42%]"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(6, 26, 16, 0.58) 0%, rgba(6, 26, 16, 0.18) 55%, rgba(6, 26, 16, 0) 100%)',
+                }}
+              />
+
               {/* Headline above the bronze dinner set */}
               <div
                 ref={mobileF3CopyRef}
                 style={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[18%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
+                className="pointer-events-none absolute top-[17%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
               >
                 <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#e8be68]">
                   Crafted To Last
                 </p>
                 <h2
                   className="font-editorial text-[clamp(2rem,7.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.025em] text-[#f7f0df]"
-                  style={{ textShadow: '0 4px 22px rgba(4, 18, 11, 0.65)' }}
+                  style={{ textShadow: '0 4px 22px rgba(4, 18, 11, 0.72)' }}
                 >
                   Bronze, Steel, Ceramic
                   <span className="mt-1 block italic font-semibold text-[#efd18a]">
                     all under one hood.
                   </span>
                 </h2>
-              </div>
-
-              {/* Live steaming bronze cookware video seamlessly feathered into deep emerald green */}
-              <div
-                className="pointer-events-none absolute inset-x-0 bottom-[6%] mx-auto w-full aspect-[16/9]"
-                style={{
-                  WebkitMaskImage:
-                    'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.45) 8%, black 18%, black 88%, rgba(0,0,0,0.45) 95%, transparent 100%)',
-                  maskImage:
-                    'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.45) 8%, black 18%, black 88%, rgba(0,0,0,0.45) 95%, transparent 100%)',
-                }}
-              >
-                <video
-                  src="/images/mobile-f3-bronze.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  aria-label="Hammered bronze and copper cookware set steaming beneath a warm spotlight"
-                  className="h-full w-full object-cover"
-                />
               </div>
             </div>
 
@@ -782,13 +795,41 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   'linear-gradient(180deg, #e7d484 0%, #efe09a 48%, #f3e6a6 100%)',
               }}
             >
-              {/* Locked 9:16 seamless 4K kitchen scene */}
+              {/* Locked 9:16 static counter & wall base + pure difference-keyed transparent utensil layers */}
               <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                {/* 1. STATIC CLEAN BASE: yellow wall, grill pan, white cabinet, wok, oil, oven mitts, granite counter & wood */}
+                <img
+                  src="/images/mobile-f2-base-4k.jpg"
+                  alt="Sunlit butter-yellow kitchen wall and empty dark granite countertop"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                />
+
+                {/* Populates both transparent utensil canvases via runtime pixel-difference matting */}
+                <Frame2CleanPlateLayers
+                  stoveRef={mobileF2StoveRef}
+                  leftItemsRef={mobileF2LeftItemsRef}
+                />
+
+                {/* 2. PURE TRANSPARENT STOVE LAYER: glides in from RIGHT out of frame (zero box!) */}
+                <canvas
+                  ref={mobileF2StoveRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+                />
+
+                {/* 3. PURE TRANSPARENT LEFT UTENSILS LAYER: oven, mixer + jar, plates & orange holder glide in from LEFT */}
+                <canvas
+                  ref={mobileF2LeftItemsRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+                />
+
+                {/* 4. Final full 4K master lock restores crispest native pixels once both layers land */}
                 <img
                   ref={mobileF2FullRef}
                   src="/images/mobile-f2-full-4k.jpg"
                   alt="Bombay Gaslight curated kitchen scene"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                 />
 
                 {/* Soft continuous steam wisps rising over the green Dutch oven pot */}
