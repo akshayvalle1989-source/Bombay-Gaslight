@@ -30,6 +30,13 @@ const FRAME2_TYPEWRITER_WORDS = [
   'Here.',
 ]
 
+const FRAME2_HEADLINE_WORDS = [
+  { text: 'Gaslight', italic: false, line: 0 },
+  { text: 'your', italic: false, line: 0 },
+  { text: 'indecisions', italic: true, line: 1 },
+  { text: 'away.', italic: false, line: 1 },
+]
+
 const FRAME1_BLOCKOUT_WORDS = [
   { text: 'Before', italic: false, line: 0 },
   { text: 'everything,', italic: false, line: 0 },
@@ -88,6 +95,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const mobileF2FullRef = useRef<HTMLImageElement>(null)
     const mobileF2SteamRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineRef = useRef<HTMLDivElement>(null)
+    const mobileF2HeadlineWordRefs = useRef<(HTMLSpanElement | null)[]>([])
     const frame2BaseRef = useRef<HTMLImageElement>(null)
     const frame2LeftWingRef = useRef<HTMLDivElement>(null)
     const frame2RightWingRef = useRef<HTMLDivElement>(null)
@@ -225,13 +233,20 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         /* ---------------------- Initial Start State ---------------------- */
         gsap.set(frame1WrapRef.current, { opacity: 1, scale: 1 })
         gsap.set(frame2WrapRef.current, { opacity: 0, scale: 1.0, yPercent: 0 })
+        const f2HeadlineWords = mobileF2HeadlineWordRefs.current.filter(
+          Boolean
+        ) as HTMLSpanElement[]
+
         gsap.set(mobileF2WrapRef.current, { opacity: 0, scale: 1.0 })
-        gsap.set(mobileF2LeftRef.current, { xPercent: -48, opacity: 0 })
-        gsap.set(mobileF2BottomRef.current, { yPercent: 30, opacity: 0 })
-        gsap.set(mobileF2RightRef.current, { xPercent: 44, opacity: 0 })
+        gsap.set(mobileF2LeftRef.current, { xPercent: -56, opacity: 0 })
+        gsap.set(mobileF2BottomRef.current, { yPercent: 52, opacity: 0 })
+        gsap.set(mobileF2RightRef.current, { xPercent: 56, opacity: 0 })
         gsap.set(mobileF2FullRef.current, { opacity: 0 })
         gsap.set(mobileF2SteamRef.current, { opacity: 0 })
-        gsap.set(mobileF2HeadlineRef.current, { y: -44, opacity: 0 })
+        gsap.set(mobileF2HeadlineRef.current, { opacity: 0 })
+        if (f2HeadlineWords.length > 0) {
+          gsap.set(f2HeadlineWords, { opacity: 0, y: 14, filter: 'blur(5px)' })
+        }
         gsap.set(frame2BaseRef.current, { opacity: 1 })
         // Left appliances (kettle, mixer grinder, brass lantern) staged off-screen LEFT
         gsap.set(frame2LeftWingRef.current, { xPercent: -38, opacity: 0 })
@@ -331,36 +346,46 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             tl.set(mobileShutterWrapRef.current, { opacity: 0 }, 24.5)
           }
 
-          // 4. Simultaneous mobile Frame 2 entrance:
-          //    - Polka-dot stove + red pot + green pan land from RIGHT (continuing from Frame 1)
-          //    - White 3-shelf cabinet glides in from LEFT
-          //    - Cutlery crock + floral plates rise in from BOTTOM
+          // 4. Mobile Frame 2 entrances (all out-of-frame into pixel-locked kitchen!):
+          //    - Kitchen counter + fluted wood base rises from BOTTOM
+          //    - Coral-red stove + pots + hanging wok glide in from RIGHT
+          //    - Wall cabinet + grill pan + oven + mixer + cutlery glide in from LEFT
+          tl.to(
+            mobileF2BottomRef.current,
+            { yPercent: 0, opacity: 1, duration: 24, ease: 'power3.out' },
+            20
+          )
           tl.to(
             mobileF2RightRef.current,
-            { xPercent: 0, opacity: 1, duration: 22, ease: 'power3.out' },
-            19
+            { xPercent: 0, opacity: 1, duration: 24, ease: 'power3.out' },
+            23
           )
           tl.to(
             mobileF2LeftRef.current,
-            { xPercent: 0, opacity: 1, duration: 22, ease: 'power3.out' },
-            21
-          )
-          tl.to(
-            mobileF2BottomRef.current,
-            { yPercent: 0, opacity: 1, duration: 22, ease: 'power3.out' },
-            21
+            { xPercent: 0, opacity: 1, duration: 24, ease: 'power3.out' },
+            25
           )
 
-          // Seamless full 4K master lock + soft rising steam over the red pot
-          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 41)
-          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 42)
+          // Seamless full 4K master lock + soft rising steam over the green pot
+          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 47)
+          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 48)
 
-          // Top headline arrives smoothly after components lock in
-          tl.to(
-            mobileF2HeadlineRef.current,
-            { y: 0, opacity: 1, duration: 12, ease: 'power3.out' },
-            44
-          )
+          // Apple-style word-by-word typewriter reveal: "Gaslight your indecisions away."
+          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 50)
+          if (f2HeadlineWords.length > 0) {
+            tl.to(
+              f2HeadlineWords,
+              {
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 8,
+                stagger: 5,
+                ease: 'power2.out',
+              },
+              51
+            )
+          }
         } else {
           tl.to(frame1CopyRef.current, { opacity: 0, y: -26, duration: 10, ease: 'power2.in' }, 7)
           // Smooth transition into Frame 2 base (center stove + open upper cabinets, NO side appliances yet, NO text tag!)
@@ -455,55 +480,44 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           )
         }
 
-        // True camera dolly zoom-out: Frame 2 recedes away, Frame 3 pulls out from close-up
-        if (isMobileViewport) {
-          tl.to(
-            mobileF2HeadlineRef.current,
-            { opacity: 0, y: -24, duration: 8, ease: 'power2.in' },
-            64
-          )
-          tl.to(
-            mobileF2WrapRef.current,
-            { scale: 0.92, opacity: 0, duration: 15, ease: 'power2.inOut' },
-            67
-          )
-        } else {
+        // True camera dolly zoom-out → Frame 3 (DESKTOP ONLY; completely removed on mobile!)
+        if (!isMobileViewport) {
           tl.to(
             frame2WrapRef.current,
             { scale: 0.78, opacity: 0, yPercent: 3, duration: 17, ease: 'power2.inOut' },
             67
           )
+          tl.to(
+            frame3WrapRef.current,
+            { opacity: 1, scale: 1.0, duration: 18, ease: 'power2.inOut' },
+            68
+          )
+          tl.to(
+            doorNotesRef.current,
+            { opacity: 1, pointerEvents: 'auto', duration: 8, ease: 'power2.out' },
+            74
+          )
+
+          // Frame 3 Headline: "Gaslight your indecisions away."
+          tl.to(
+            frame3CopyRef.current,
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 11,
+              ease: 'power3.out',
+            },
+            76
+          )
+          tl.to(
+            frame3SubRef.current,
+            { opacity: 1, y: 0, pointerEvents: 'auto', duration: 9, ease: 'power2.out' },
+            80
+          )
         }
-        tl.to(
-          frame3WrapRef.current,
-          { opacity: 1, scale: 1.0, duration: 18, ease: 'power2.inOut' },
-          68
-        )
-        tl.to(
-          doorNotesRef.current,
-          { opacity: 1, pointerEvents: 'auto', duration: 8, ease: 'power2.out' },
-          74
-        )
 
-        // Frame 3 Headline: "Gaslight your indecisions away."
-        tl.to(
-          frame3CopyRef.current,
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: isMobileViewport ? 14 : 11,
-            ease: 'power3.out',
-          },
-          isMobileViewport ? 72 : 76
-        )
-        tl.to(
-          frame3SubRef.current,
-          { opacity: 1, y: 0, pointerEvents: 'auto', duration: 9, ease: 'power2.out' },
-          80
-        )
-
-        // Calm hold [88 → 100] before scrolling naturally into the 6-item ShopGrid
+        // Calm hold before scrolling naturally into the 6-item ShopGrid
         tl.to({}, { duration: 12 }, 88)
       }, track)
 
@@ -539,7 +553,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         ref={trackRef}
         id="home"
         aria-label="Bombay Gaslight interactive scroll storyboard"
-        className="relative h-[340vh] w-full bg-[#d2dfef] md:h-[440vh]"
+        className="relative h-[265vh] w-full bg-[#d2dfef] md:h-[440vh]"
       >
         {/* Pinned sticky full-viewport stage (sits cleanly below 42px mobile top bar) */}
         <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-0 md:h-[100svh] md:min-h-[600px]">
@@ -625,63 +639,65 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             </div>
 
             {/* ============================================================== */}
-            {/* MOBILE-ONLY FRAME 2 (<768px): 4K butter-yellow studio scene    */}
-            {/* Stove lands from Frame 1 while cabinet (left), crock+plates    */}
-            {/* (bottom), and pot+pan+stove (right) arrive simultaneously!     */}
+            {/* MOBILE-ONLY FRAME 2 (<768px): 4K butter-yellow kitchen scene   */}
+            {/* Counter (bottom), stove+pots+wok (right), & appliances (left)  */}
+            {/* enter from off-screen + Apple typewriter headline on top!      */}
+            {/* Frame 3 cabinet dolly zoom-out is completely removed on mobile */}
             {/* ============================================================== */}
             <div
               ref={mobileF2WrapRef}
               className="md:hidden absolute inset-0 overflow-hidden will-change-transform"
               style={{
                 background:
-                  'radial-gradient(ellipse 95% 75% at 50% 42%, #f3e6a4 0%, #ebd98c 62%, #e2ce7c 100%)',
+                  'linear-gradient(180deg, #e7d484 0%, #efe09a 48%, #f3e6a6 100%)',
               }}
             >
               {/* Locked 9:16 canvas matching mobile-f2-full-4k.jpg so every slice locks pixel-perfect */}
               <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
-                {/* RIGHT: Polka-dot stove + red Dutch oven pot + sage-green skillet */}
-                <div
-                  ref={mobileF2RightRef}
-                  className="pointer-events-none absolute inset-0 will-change-transform"
-                  style={{
-                    clipPath:
-                      'polygon(39.5% 40%, 100% 40%, 100% 77%, 62% 77%, 55% 70%, 39.5% 67.5%)',
-                  }}
-                >
-                  <img
-                    src="/images/mobile-f2-full-4k.jpg"
-                    alt="Black and yellow polka-dot stove with red Dutch oven pot and sage green skillet"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-
-                {/* LEFT: White 3-shelf cabinet (sandwich maker, copper kettle, black mini oven) */}
-                <div
-                  ref={mobileF2LeftRef}
-                  className="pointer-events-none absolute inset-0 will-change-transform"
-                  style={{
-                    clipPath: 'polygon(0% 40%, 40% 40%, 39% 68%, 22% 71%, 0% 72%)',
-                  }}
-                >
-                  <img
-                    src="/images/mobile-f2-full-4k.jpg"
-                    alt="White shelf holding red sandwich maker, copper kettle, and matte black mini oven"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-
-                {/* BOTTOM: Terracotta cutlery crock + stack of floral plates & daisies */}
+                {/* BOTTOM: Dark granite kitchen counter + fluted wood base + oven mitts + floral plates */}
                 <div
                   ref={mobileF2BottomRef}
                   className="pointer-events-none absolute inset-0 will-change-transform"
                   style={{
                     clipPath:
-                      'polygon(10% 69.5%, 39% 68%, 55.5% 70.5%, 64% 78%, 64% 87%, 10% 87%)',
+                      'polygon(0% 59%, 30% 51%, 94% 40%, 100% 42%, 100% 100%, 0% 100%)',
                   }}
                 >
                   <img
                     src="/images/mobile-f2-full-4k.jpg"
-                    alt="Terracotta crock with gold cutlery and vintage floral plates garnished with daisies"
+                    alt="Dark granite kitchen countertop and warm fluted wood lower cabinets"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+
+                {/* RIGHT: Glossy coral-red gas stove + sage-green skillet + green Dutch oven + wok + oil */}
+                <div
+                  ref={mobileF2RightRef}
+                  className="pointer-events-none absolute inset-0 will-change-transform"
+                  style={{
+                    clipPath:
+                      'polygon(72% 23%, 100% 23%, 100% 78%, 62% 77%, 38% 66%, 38% 58%, 68% 45%, 72% 42%)',
+                  }}
+                >
+                  <img
+                    src="/images/mobile-f2-full-4k.jpg"
+                    alt="Coral red gas stove with sage green skillet, forest green Dutch oven, and hanging wok"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+
+                {/* LEFT: Grill pan + open white cabinet + black mini oven + blue mixer grinder + cutlery crock */}
+                <div
+                  ref={mobileF2LeftRef}
+                  className="pointer-events-none absolute inset-0 will-change-transform"
+                  style={{
+                    clipPath:
+                      'polygon(0% 24%, 74% 24%, 74% 49%, 39% 57%, 39% 73%, 22% 86%, 0% 86%)',
+                  }}
+                >
+                  <img
+                    src="/images/mobile-f2-full-4k.jpg"
+                    alt="Hanging grill pan, open white wall cabinet, mini oven, blue mixer grinder, and gold cutlery crock"
                     className="h-full w-full object-cover object-center"
                   />
                 </div>
@@ -690,19 +706,19 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 <img
                   ref={mobileF2FullRef}
                   src="/images/mobile-f2-full-4k.jpg"
-                  alt="Bombay Gaslight curated kitchenware collection"
+                  alt="Bombay Gaslight curated kitchen scene"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                 />
 
-                {/* Soft continuous steam wisps rising over the red Dutch oven pot */}
+                {/* Soft continuous steam wisps rising over the green Dutch oven pot */}
                 <div
                   ref={mobileF2SteamRef}
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
                 >
                   {[
-                    { left: '58%', top: '39%', delay: '0s', w: '14%', h: '14%' },
-                    { left: '64%', top: '37%', delay: '1.4s', w: '12%', h: '13%' },
+                    { left: '76%', top: '42%', delay: '0s', w: '14%', h: '12%' },
+                    { left: '82%', top: '40%', delay: '1.3s', w: '12%', h: '11%' },
                   ].map((w, i) => (
                     <span
                       key={`mf2-steam-${i}`}
@@ -713,7 +729,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                         height: w.h,
                         animationDelay: w.delay,
                         background:
-                          'radial-gradient(ellipse at center, rgba(255,252,240,0.52) 0%, rgba(255,252,240,0) 72%)',
+                          'radial-gradient(ellipse at center, rgba(255,252,240,0.48) 0%, rgba(255,252,240,0) 72%)',
                       }}
                       className="steam-wisp absolute rounded-full blur-xl"
                     />
@@ -721,18 +737,37 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 </div>
               </div>
 
-              {/* Top Headline: "Gaslight your indecisions away." arriving cleanly above the scene */}
+              {/* Top Headline: Apple-style word-by-word typewriter reveal on clean upper yellow wall */}
               <div
                 ref={mobileF2HeadlineRef}
-                className="pointer-events-none absolute top-[18%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center will-change-transform"
+                style={{ opacity: 0 }}
+                className="pointer-events-none absolute top-[13.5%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-4 text-center"
               >
                 <h2
-                  className="font-editorial text-[clamp(2.15rem,7.8vw,2.9rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#741c32]"
-                  style={{ textShadow: '0 4px 18px rgba(243, 230, 164, 0.7)' }}
+                  className="font-editorial text-[clamp(2.2rem,8.2vw,2.95rem)] leading-[1.02] font-black tracking-[-0.03em] text-[#741c32]"
+                  style={{ textShadow: '0 4px 18px rgba(243, 230, 164, 0.55)' }}
                 >
-                  Gaslight your
-                  <br />
-                  <span className="italic">indecisions</span> away.
+                  {[0, 1].map((lineIdx) => (
+                    <span key={lineIdx} className="block">
+                      {FRAME2_HEADLINE_WORDS.map((word, idx) => {
+                        if (word.line !== lineIdx) return null
+                        return (
+                          <span
+                            key={`${word.text}-${idx}`}
+                            ref={(el) => {
+                              mobileF2HeadlineWordRefs.current[idx] = el
+                            }}
+                            className={[
+                              'inline-block mr-[0.22em] last:mr-0 will-change-[opacity,transform,filter]',
+                              word.italic ? 'italic' : '',
+                            ].join(' ')}
+                          >
+                            {word.text}
+                          </span>
+                        )
+                      })}
+                    </span>
+                  ))}
                 </h2>
               </div>
             </div>
@@ -819,10 +854,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             </div>
 
             {/* ============================================================== */}
-            {/* FRAME 3: Same camera dolly zoom-out → Wide open cabinets       */}
+            {/* FRAME 3 (DESKTOP >=768px only — removed on mobile):            */}
+            {/* Same camera dolly zoom-out → Wide open cabinets                */}
             {/*          with the 3 recipe sticky notes stuck to the doors!    */}
             {/* ============================================================== */}
-            <div ref={frame3WrapRef} className="absolute inset-0 will-change-transform">
+            <div ref={frame3WrapRef} className="hidden md:block absolute inset-0 will-change-transform">
               <div className="hero-stage-canvas">
                 <img
                   src="/images/hero-3-cabinets-open.jpg"
@@ -1156,10 +1192,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           </div>
 
           {/* ================================================================ */}
-          {/* FRAME 3 Copy Overlay: "Gaslight your indecisions away."          */}
-          {/* (replaces "Open every door.")                                    */}
+          {/* FRAME 3 Copy Overlay (DESKTOP >=768px only — removed on mobile)  */}
           {/* ================================================================ */}
-          <div className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-between px-5 pt-[16svh] pb-8 sm:px-8 md:justify-end md:pt-22 md:pb-12">
+          <div className="hidden md:flex pointer-events-none absolute inset-0 z-20 mx-auto max-w-[1380px] flex-col justify-end px-8 pt-22 pb-12">
             <div
               ref={frame3CopyRef}
               className="flex justify-center text-center will-change-transform md:mb-auto md:mt-auto md:pt-32"
