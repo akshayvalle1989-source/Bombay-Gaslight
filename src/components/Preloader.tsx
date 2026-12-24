@@ -113,6 +113,8 @@ function IonicPillarCutout({
       style={{
         height: '2.25em',
         aspectRatio: '2 / 3',
+        marginLeft: flipped ? '-0.34em' : '-0.36em',
+        marginRight: flipped ? '-0.36em' : '-0.34em',
         transform: flipped ? 'scaleX(-1)' : undefined,
       }}
     />
@@ -139,7 +141,7 @@ function WordmarkLockup({
 
   return (
     <div
-      className="flex items-center justify-center gap-2 sm:gap-5 md:gap-7 select-none"
+      className="flex items-center justify-center gap-0 select-none"
       style={{ fontSize: 'clamp(2.45rem, 11.2vw, 8.6rem)' }}
     >
       {/* Left Classical Greek Ionic Pillar */}
