@@ -89,13 +89,14 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const frame1WrapRef = useRef<HTMLDivElement>(null)
     const frame2WrapRef = useRef<HTMLDivElement>(null)
     const mobileF2WrapRef = useRef<HTMLDivElement>(null)
-    const mobileF2LeftRef = useRef<HTMLDivElement>(null)
-    const mobileF2BottomRef = useRef<HTMLDivElement>(null)
-    const mobileF2RightRef = useRef<HTMLDivElement>(null)
     const mobileF2FullRef = useRef<HTMLImageElement>(null)
     const mobileF2SteamRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineRef = useRef<HTMLDivElement>(null)
     const mobileF2HeadlineWordRefs = useRef<(HTMLSpanElement | null)[]>([])
+    const mobileStackBackdropRef = useRef<HTMLDivElement>(null)
+    const mobileStackAccentRef = useRef<HTMLDivElement>(null)
+    const mobileF3WrapRef = useRef<HTMLDivElement>(null)
+    const mobileF3CopyRef = useRef<HTMLDivElement>(null)
     const frame2BaseRef = useRef<HTMLImageElement>(null)
     const frame2LeftWingRef = useRef<HTMLDivElement>(null)
     const frame2RightWingRef = useRef<HTMLDivElement>(null)
@@ -237,16 +238,32 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           Boolean
         ) as HTMLSpanElement[]
 
-        gsap.set(mobileF2WrapRef.current, { opacity: 0, scale: 1.0 })
-        gsap.set(mobileF2LeftRef.current, { xPercent: -56, opacity: 0 })
-        gsap.set(mobileF2BottomRef.current, { yPercent: 52, opacity: 0 })
-        gsap.set(mobileF2RightRef.current, { xPercent: 56, opacity: 0 })
-        gsap.set(mobileF2FullRef.current, { opacity: 0 })
+        gsap.set(mobileF2WrapRef.current, {
+          opacity: 0,
+          scale: 1.0,
+          yPercent: 0,
+          borderRadius: 0,
+        })
+        gsap.set(mobileF2FullRef.current, { opacity: 0, scale: 1.08, y: 28 })
         gsap.set(mobileF2SteamRef.current, { opacity: 0 })
         gsap.set(mobileF2HeadlineRef.current, { opacity: 0 })
         if (f2HeadlineWords.length > 0) {
           gsap.set(f2HeadlineWords, { opacity: 0, y: 14, filter: 'blur(5px)' })
         }
+        gsap.set(mobileStackBackdropRef.current, { opacity: 0 })
+        gsap.set(mobileStackAccentRef.current, {
+          opacity: 0,
+          yPercent: 0,
+          scale: 0.94,
+          borderRadius: 20,
+        })
+        gsap.set(mobileF3WrapRef.current, {
+          opacity: 0,
+          scale: 0.88,
+          yPercent: -4,
+          borderRadius: 22,
+        })
+        gsap.set(mobileF3CopyRef.current, { opacity: 0, y: 18 })
         gsap.set(frame2BaseRef.current, { opacity: 1 })
         // Left appliances (kettle, mixer grinder, brass lantern) staged off-screen LEFT
         gsap.set(frame2LeftWingRef.current, { xPercent: -38, opacity: 0 })
@@ -346,32 +363,17 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             tl.set(mobileShutterWrapRef.current, { opacity: 0 }, 24.5)
           }
 
-          // 4. Mobile Frame 2 entrances (all out-of-frame into pixel-locked kitchen!):
-          //    - Kitchen counter + fluted wood base rises from BOTTOM
-          //    - Coral-red stove + pots + hanging wok glide in from RIGHT
-          //    - Wall cabinet + grill pan + oven + mixer + cutlery glide in from LEFT
+          // 4. Seamless, zero-box mobile Frame 2 entrance:
+          //    Smooth photographic ease + gentle upward settle (no sharp clip-path boxes!)
           tl.to(
-            mobileF2BottomRef.current,
-            { yPercent: 0, opacity: 1, duration: 24, ease: 'power3.out' },
-            20
+            mobileF2FullRef.current,
+            { opacity: 1, scale: 1, y: 0, duration: 22, ease: 'power3.out' },
+            19
           )
-          tl.to(
-            mobileF2RightRef.current,
-            { xPercent: 0, opacity: 1, duration: 24, ease: 'power3.out' },
-            23
-          )
-          tl.to(
-            mobileF2LeftRef.current,
-            { xPercent: 0, opacity: 1, duration: 24, ease: 'power3.out' },
-            25
-          )
-
-          // Seamless full 4K master lock + soft rising steam over the green pot
-          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 47)
-          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 48)
+          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 9, ease: 'power2.out' }, 31)
 
           // Apple-style word-by-word typewriter reveal: "Gaslight your indecisions away."
-          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 50)
+          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 28)
           if (f2HeadlineWords.length > 0) {
             tl.to(
               f2HeadlineWords,
@@ -379,13 +381,57 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 opacity: 1,
                 y: 0,
                 filter: 'blur(0px)',
-                duration: 8,
-                stagger: 5,
+                duration: 7,
+                stagger: 4.2,
                 ease: 'power2.out',
               },
-              51
+              29
             )
           }
+
+          // 5. Exact Osmo Stacked Cards Transition (Frame 2 -> Frame 3 Bronze/Steel/Ceramic)
+          tl.to(mobileStackBackdropRef.current, { opacity: 1, duration: 5, ease: 'none' }, 56)
+          tl.set(mobileStackAccentRef.current, { opacity: 1 }, 56)
+          tl.set(mobileF3WrapRef.current, { opacity: 1 }, 56)
+
+          // Pull Frame 2 inward slightly with rounded corners revealing peeking stacked cards behind
+          tl.to(
+            mobileF2WrapRef.current,
+            { scale: 0.92, yPercent: 4, borderRadius: 20, duration: 8, ease: 'power2.out' },
+            56
+          )
+          tl.to(
+            mobileStackAccentRef.current,
+            { scale: 0.95, yPercent: 1, duration: 8, ease: 'power2.out' },
+            56
+          )
+          tl.to(
+            mobileF3WrapRef.current,
+            { scale: 0.9, yPercent: -2, duration: 8, ease: 'power2.out' },
+            56
+          )
+
+          // Drop Frame 2 card off bottom, followed immediately by accent card, revealing Frame 3
+          tl.to(
+            mobileF2WrapRef.current,
+            { yPercent: 108, duration: 12, ease: 'power3.in' },
+            64
+          )
+          tl.to(
+            mobileStackAccentRef.current,
+            { yPercent: 108, duration: 12, ease: 'power3.in' },
+            67
+          )
+          tl.to(
+            mobileF3WrapRef.current,
+            { scale: 1, yPercent: 0, borderRadius: 0, duration: 14, ease: 'power3.out' },
+            71
+          )
+          tl.to(
+            mobileF3CopyRef.current,
+            { opacity: 1, y: 0, duration: 10, ease: 'power3.out' },
+            77
+          )
         } else {
           tl.to(frame1CopyRef.current, { opacity: 0, y: -26, duration: 10, ease: 'power2.in' }, 7)
           // Smooth transition into Frame 2 base (center stove + open upper cabinets, NO side appliances yet, NO text tag!)
@@ -553,7 +599,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         ref={trackRef}
         id="home"
         aria-label="Bombay Gaslight interactive scroll storyboard"
-        className="relative h-[265vh] w-full bg-[#d2dfef] md:h-[440vh]"
+        className="relative h-[360vh] w-full bg-[#d2dfef] md:h-[440vh]"
       >
         {/* Pinned sticky full-viewport stage (sits cleanly below 42px mobile top bar) */}
         <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-0 md:h-[100svh] md:min-h-[600px]">
@@ -639,75 +685,110 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             </div>
 
             {/* ============================================================== */}
-            {/* MOBILE-ONLY FRAME 2 (<768px): 4K butter-yellow kitchen scene   */}
-            {/* Counter (bottom), stove+pots+wok (right), & appliances (left)  */}
-            {/* enter from off-screen + Apple typewriter headline on top!      */}
-            {/* Frame 3 cabinet dolly zoom-out is completely removed on mobile */}
+            {/* MOBILE-ONLY STACKED CARDS BACKDROP + FRAME 3 BRONZE/STEEL      */}
+            {/* Matches osmo-stacked-cards-page-transition-1440x900.mp4        */}
+            {/* ============================================================== */}
+            <div
+              ref={mobileStackBackdropRef}
+              aria-hidden="true"
+              className="md:hidden pointer-events-none absolute inset-0 z-[12] bg-[#07160f]"
+              style={{ opacity: 0 }}
+            />
+
+            {/* Frame 3 (Mobile): Emerald spotlight studio + live steaming copper/bronze video */}
+            <div
+              ref={mobileF3WrapRef}
+              className="md:hidden absolute inset-0 z-[13] overflow-hidden will-change-transform"
+              style={{
+                opacity: 0,
+                background:
+                  'radial-gradient(ellipse 85% 58% at 50% 6%, rgba(235, 190, 92, 0.24) 0%, rgba(16, 66, 40, 0.96) 52%, #082315 100%)',
+              }}
+            >
+              {/* Soft overhead golden spotlight cone descending onto the bronze thali set */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
+                style={{
+                  background:
+                    'conic-gradient(from 180deg at 50% -10%, transparent 152deg, rgba(244, 204, 112, 0.18) 174deg, rgba(255, 224, 148, 0.28) 180deg, rgba(244, 204, 112, 0.18) 186deg, transparent 208deg)',
+                  filter: 'blur(10px)',
+                }}
+              />
+
+              {/* Headline above the bronze dinner set */}
+              <div
+                ref={mobileF3CopyRef}
+                style={{ opacity: 0 }}
+                className="pointer-events-none absolute top-[18%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
+              >
+                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#e8be68]">
+                  Crafted To Last
+                </p>
+                <h2
+                  className="font-editorial text-[clamp(2rem,7.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.025em] text-[#f7f0df]"
+                  style={{ textShadow: '0 4px 22px rgba(4, 18, 11, 0.65)' }}
+                >
+                  Bronze, Steel, Ceramic
+                  <span className="mt-1 block italic font-semibold text-[#efd18a]">
+                    all under one hood.
+                  </span>
+                </h2>
+              </div>
+
+              {/* Live steaming bronze cookware video seamlessly feathered into deep emerald green */}
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-[6%] mx-auto w-full aspect-[16/9]"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.45) 8%, black 18%, black 88%, rgba(0,0,0,0.45) 95%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.45) 8%, black 18%, black 88%, rgba(0,0,0,0.45) 95%, transparent 100%)',
+                }}
+              >
+                <video
+                  src="/images/mobile-f3-bronze.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label="Hammered bronze and copper cookware set steaming beneath a warm spotlight"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
+            {/* Middle peeking stacked transition card (warm terracotta-marigold matching Osmo orange card) */}
+            <div
+              ref={mobileStackAccentRef}
+              aria-hidden="true"
+              className="md:hidden pointer-events-none absolute inset-0 z-[14] will-change-transform shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+              style={{
+                opacity: 0,
+                background: 'linear-gradient(180deg, #d86228 0%, #c4511d 100%)',
+              }}
+            />
+
+            {/* ============================================================== */}
+            {/* MOBILE-ONLY FRAME 2 (<768px): Seamless 4K butter-yellow scene  */}
+            {/* Zero clip-path boxes — silky photographic ease + Apple type!   */}
             {/* ============================================================== */}
             <div
               ref={mobileF2WrapRef}
-              className="md:hidden absolute inset-0 overflow-hidden will-change-transform"
+              className="md:hidden absolute inset-0 z-[15] overflow-hidden will-change-transform shadow-[0_26px_70px_rgba(0,0,0,0.4)]"
               style={{
                 background:
                   'linear-gradient(180deg, #e7d484 0%, #efe09a 48%, #f3e6a6 100%)',
               }}
             >
-              {/* Locked 9:16 canvas matching mobile-f2-full-4k.jpg so every slice locks pixel-perfect */}
+              {/* Locked 9:16 seamless 4K kitchen scene */}
               <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
-                {/* BOTTOM: Dark granite kitchen counter + fluted wood base + oven mitts + floral plates */}
-                <div
-                  ref={mobileF2BottomRef}
-                  className="pointer-events-none absolute inset-0 will-change-transform"
-                  style={{
-                    clipPath:
-                      'polygon(0% 59%, 30% 51%, 94% 40%, 100% 42%, 100% 100%, 0% 100%)',
-                  }}
-                >
-                  <img
-                    src="/images/mobile-f2-full-4k.jpg"
-                    alt="Dark granite kitchen countertop and warm fluted wood lower cabinets"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-
-                {/* RIGHT: Glossy coral-red gas stove + sage-green skillet + green Dutch oven + wok + oil */}
-                <div
-                  ref={mobileF2RightRef}
-                  className="pointer-events-none absolute inset-0 will-change-transform"
-                  style={{
-                    clipPath:
-                      'polygon(72% 23%, 100% 23%, 100% 78%, 62% 77%, 38% 66%, 38% 58%, 68% 45%, 72% 42%)',
-                  }}
-                >
-                  <img
-                    src="/images/mobile-f2-full-4k.jpg"
-                    alt="Coral red gas stove with sage green skillet, forest green Dutch oven, and hanging wok"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-
-                {/* LEFT: Grill pan + open white cabinet + black mini oven + blue mixer grinder + cutlery crock */}
-                <div
-                  ref={mobileF2LeftRef}
-                  className="pointer-events-none absolute inset-0 will-change-transform"
-                  style={{
-                    clipPath:
-                      'polygon(0% 24%, 74% 24%, 74% 49%, 39% 57%, 39% 73%, 22% 86%, 0% 86%)',
-                  }}
-                >
-                  <img
-                    src="/images/mobile-f2-full-4k.jpg"
-                    alt="Hanging grill pan, open white wall cabinet, mini oven, blue mixer grinder, and gold cutlery crock"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-
-                {/* Seamless full 4K master plate locks everything together with zero seams */}
                 <img
                   ref={mobileF2FullRef}
                   src="/images/mobile-f2-full-4k.jpg"
                   alt="Bombay Gaslight curated kitchen scene"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
                 />
 
                 {/* Soft continuous steam wisps rising over the green Dutch oven pot */}
