@@ -196,8 +196,8 @@ export function Footer({
         <div className="sm:col-span-4 lg:col-span-4">
           <SectionBadge num="2" label="Socials" />
           <div className="flex flex-col items-start gap-1">
-            <RollLink label="Instagram" href="https://instagram.com" />
-            <RollLink label="LinkedIn" href="https://linkedin.com" />
+            <RollLink label="Instagram" href="https://www.instagram.com/bglstoresvizag/" />
+            <RollLink label="LinkedIn" href="https://www.linkedin.com/in/nasser-saleh-a97b311b7/" />
           </div>
         </div>
 
@@ -206,10 +206,11 @@ export function Footer({
           <SectionBadge num="3" label="Contact" />
           <div className="flex flex-col items-start gap-1 sm:items-end">
             <RollLink
-              label="hello@bombaygaslight.in"
-              href="mailto:hello@bombaygaslight.in"
+              label="it@bglstores.com"
+              href="mailto:it@bglstores.com"
             />
-            <RollLink label="+91 891 255 4422" href="tel:+918912554422" />
+            <RollLink label="+91 91542 19753" href="tel:+919154219753" />
+            <RollLink label="+91 98661 22953" href="tel:+919866122953" />
           </div>
         </div>
       </div>
