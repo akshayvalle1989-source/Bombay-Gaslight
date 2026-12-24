@@ -170,32 +170,6 @@
   }
 }
 
-/* Luxury slow orbital rotation + gentle dolly zoom for mobile Frame 3 slate plate */
-@keyframes bronzePlateOrbit {
-  0% {
-    transform: perspective(1200px) scale(1.06) rotateY(-3.8deg) rotateZ(-0.55deg) translate3d(-1.2%, 0, 0);
-  }
-  50% {
-    transform: perspective(1200px) scale(1.13) rotateY(3.8deg) rotateZ(0.55deg) translate3d(1.2%, -0.8%, 0);
-  }
-  100% {
-    transform: perspective(1200px) scale(1.06) rotateY(-3.8deg) rotateZ(-0.55deg) translate3d(-1.2%, 0, 0);
-  }
-}
-
-.bronze-plate-orbit {
-  transform-origin: 50% 68%;
-  will-change: transform;
-  animation: bronzePlateOrbit 15s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bronze-plate-orbit {
-    animation: none;
-    transform: scale(1.04);
-  }
-}
-
 .ticket-sway {
   transform-origin: top center;
   animation: ticketSway 5.5s ease-in-out infinite;

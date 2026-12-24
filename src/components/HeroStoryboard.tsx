@@ -5,7 +5,6 @@ import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
 import { InteractiveWaveLines, type WavePoint } from './InteractiveWaveLines'
 import { Frame2CleanPlateLayers } from './Frame2CleanPlateLayers'
-import { BronzeWaterRipples } from './BronzeWaterRipples'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -731,52 +730,24 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 }}
               />
 
-              {/* Full-screen crisp 4K lustrous bronze/copper cookware hero with slow luxury slate rotation + zoom */}
-              <div className="bronze-plate-orbit pointer-events-none absolute inset-0 h-full w-full">
-                <img
-                  src="/images/mobile-f3-bronze-4k.jpg"
-                  alt="Mirror-polished hammered bronze and copper cookware set steaming on wet dark slate under a warm golden spotlight"
-                  className="h-full w-full object-cover object-center"
-                  style={{
-                    filter: 'saturate(1.16) contrast(1.06) brightness(1.03)',
-                  }}
-                />
-              </div>
+              {/* Full-screen native 1080p 9:16 orbiting bronze cookware + real water caustics & steam */}
+              <video
+                src="/images/mobile-f3-bronze-1080p.mp4"
+                poster="/images/mobile-f3-bronze-4k.jpg"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with rippling water reflections and rising steam"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+              />
 
-              {/* Shimmering golden water ripples & reflections around the lower edge of the slate slab */}
-              <BronzeWaterRipples />
-
-              {/* Live animated curling steam wisps rising cleanly from the hammered bronze kadhai */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-              >
-                {[
-                  { left: '66%', top: '42%', delay: '0s', w: '18%', h: '18%' },
-                  { left: '72%', top: '39%', delay: '1.35s', w: '15%', h: '16%' },
-                  { left: '62%', top: '44%', delay: '2.6s', w: '16%', h: '17%' },
-                ].map((w, i) => (
-                  <span
-                    key={`mf3-steam-${i}`}
-                    style={{
-                      left: w.left,
-                      top: w.top,
-                      width: w.w,
-                      height: w.h,
-                      animationDelay: w.delay,
-                      background:
-                        'radial-gradient(ellipse at center, rgba(255,244,214,0.34) 0%, rgba(255,244,214,0) 70%)',
-                    }}
-                    className="steam-wisp absolute rounded-full blur-xl"
-                  />
-                ))}
-              </div>
-
-              {/* Headline above the bronze dinner set (zero dull dark scrim over the bright emerald green!) */}
+              {/* Headline above the bronze dinner set (clean upper emerald wall) */}
               <div
                 ref={mobileF3CopyRef}
                 style={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[21%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
+                className="pointer-events-none absolute top-[19%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
               >
                 <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f4d07a]">
                   Crafted To Last
