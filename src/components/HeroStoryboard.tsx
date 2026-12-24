@@ -5,6 +5,7 @@ import { ArrowDown } from 'lucide-react'
 import { RECIPE_NOTES, type RecipeNote } from '../data/products'
 import { InteractiveWaveLines, type WavePoint } from './InteractiveWaveLines'
 import { Frame2CleanPlateLayers } from './Frame2CleanPlateLayers'
+import { BronzeWaterRipples } from './BronzeWaterRipples'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -730,15 +731,20 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 }}
               />
 
-              {/* Full-screen crisp 4K lustrous bronze/copper cookware hero on vibrant jewel emerald green */}
-              <img
-                src="/images/mobile-f3-bronze-4k.jpg"
-                alt="Mirror-polished hammered bronze and copper cookware set steaming on wet dark slate under a warm golden spotlight"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-                style={{
-                  filter: 'saturate(1.16) contrast(1.06) brightness(1.03)',
-                }}
-              />
+              {/* Full-screen crisp 4K lustrous bronze/copper cookware hero with slow luxury slate rotation + zoom */}
+              <div className="bronze-plate-orbit pointer-events-none absolute inset-0 h-full w-full">
+                <img
+                  src="/images/mobile-f3-bronze-4k.jpg"
+                  alt="Mirror-polished hammered bronze and copper cookware set steaming on wet dark slate under a warm golden spotlight"
+                  className="h-full w-full object-cover object-center"
+                  style={{
+                    filter: 'saturate(1.16) contrast(1.06) brightness(1.03)',
+                  }}
+                />
+              </div>
+
+              {/* Shimmering golden water ripples & reflections around the lower edge of the slate slab */}
+              <BronzeWaterRipples />
 
               {/* Live animated curling steam wisps rising cleanly from the hammered bronze kadhai */}
               <div
