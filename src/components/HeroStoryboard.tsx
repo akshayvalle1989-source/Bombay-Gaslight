@@ -370,24 +370,24 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
           // 4. Clean-Plate Difference-Keyed Utensil Animations (ZERO boxes!):
           //    Static wall + grill pan + white cabinet + wok + oil + granite counter stay locked!
-          //    - First: Coral-red stove + pots glide in from RIGHT out of frame
-          //    - Next: Oven, blue mixer + jar, floral plates & orange holder glide in from LEFT
-          //    - Finally: Seamless 4K master lock + steam + Apple typewriter headline!
+          //    - Step 1: Coral-red stove + pots glide cleanly in from RIGHT out of frame
+          //    - Step 2: Upon continued scroll, oven, mixer + jar, plates & orange holder glide in from LEFT
+          //    - Step 3: Seamless 4K master lock + steam + Apple typewriter headline!
           tl.to(
             mobileF2StoveRef.current,
-            { xPercent: 0, duration: 16, ease: 'power3.out' },
-            19
+            { xPercent: 0, duration: 14, ease: 'power3.out' },
+            18
           )
           tl.to(
             mobileF2LeftItemsRef.current,
-            { xPercent: 0, duration: 16, ease: 'power3.out' },
-            29
+            { xPercent: 0, duration: 14, ease: 'power3.out' },
+            32
           )
-          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 6, ease: 'power2.out' }, 43)
-          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 44)
+          tl.to(mobileF2FullRef.current, { opacity: 1, duration: 5, ease: 'power2.out' }, 45)
+          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 46)
 
           // Apple-style word-by-word typewriter reveal: "Gaslight your indecisions away."
-          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 43)
+          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 45)
           if (f2HeadlineWords.length > 0) {
             tl.to(
               f2HeadlineWords,
@@ -399,7 +399,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 stagger: 3.1,
                 ease: 'power2.out',
               },
-              44
+              46
             )
           }
 
@@ -730,42 +730,57 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 }}
               />
 
-              {/* Full-screen live steaming bronze cookware video (100% edge-to-edge, crisp quality) */}
-              <video
-                src="/images/mobile-f3-bronze.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="Hammered bronze and copper cookware set steaming beneath a warm spotlight"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_62%]"
-              />
-              {/* Subtle top vignette strictly so headline reads crisply against spotlight */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[42%]"
+              {/* Full-screen crisp 4K lustrous bronze/copper cookware hero on vibrant jewel emerald green */}
+              <img
+                src="/images/mobile-f3-bronze-4k.jpg"
+                alt="Mirror-polished hammered bronze and copper cookware set steaming on wet dark slate under a warm golden spotlight"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                 style={{
-                  background:
-                    'linear-gradient(180deg, rgba(6, 26, 16, 0.58) 0%, rgba(6, 26, 16, 0.18) 55%, rgba(6, 26, 16, 0) 100%)',
+                  filter: 'saturate(1.16) contrast(1.06) brightness(1.03)',
                 }}
               />
 
-              {/* Headline above the bronze dinner set */}
+              {/* Live animated curling steam wisps rising cleanly from the hammered bronze kadhai */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+              >
+                {[
+                  { left: '66%', top: '42%', delay: '0s', w: '18%', h: '18%' },
+                  { left: '72%', top: '39%', delay: '1.35s', w: '15%', h: '16%' },
+                  { left: '62%', top: '44%', delay: '2.6s', w: '16%', h: '17%' },
+                ].map((w, i) => (
+                  <span
+                    key={`mf3-steam-${i}`}
+                    style={{
+                      left: w.left,
+                      top: w.top,
+                      width: w.w,
+                      height: w.h,
+                      animationDelay: w.delay,
+                      background:
+                        'radial-gradient(ellipse at center, rgba(255,244,214,0.34) 0%, rgba(255,244,214,0) 70%)',
+                    }}
+                    className="steam-wisp absolute rounded-full blur-xl"
+                  />
+                ))}
+              </div>
+
+              {/* Headline above the bronze dinner set (zero dull dark scrim over the bright emerald green!) */}
               <div
                 ref={mobileF3CopyRef}
                 style={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[17%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
+                className="pointer-events-none absolute top-[21%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
               >
-                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#e8be68]">
+                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f4d07a]">
                   Crafted To Last
                 </p>
                 <h2
-                  className="font-editorial text-[clamp(2rem,7.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.025em] text-[#f7f0df]"
-                  style={{ textShadow: '0 4px 22px rgba(4, 18, 11, 0.72)' }}
+                  className="font-editorial text-[clamp(2rem,7.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.025em] text-[#fffaf0]"
+                  style={{ textShadow: '0 4px 20px rgba(4, 34, 18, 0.55)' }}
                 >
                   Bronze, Steel, Ceramic
-                  <span className="mt-1 block italic font-semibold text-[#efd18a]">
+                  <span className="mt-1 block italic font-semibold text-[#f7d889]">
                     all under one hood.
                   </span>
                 </h2>

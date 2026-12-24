@@ -8,13 +8,15 @@ interface Frame2CleanPlateLayersProps {
 }
 
 /**
- * Runtime VFX Clean-Plate Difference Keyer:
+ * Runtime VFX Clean-Plate Difference Keyer (diagonal-split, hole-filled):
  * Diffs /images/mobile-f2-full-4k.jpg against /images/mobile-f2-base-4k.jpg to extract
- * pure, anti-aliased, ZERO-BOX transparent cutouts for:
- *   1) stoveRef     — coral-red gas stove, sage-green skillet & green Dutch oven pot
- *   2) leftItemsRef — black mini oven, blue mixer grinder + jar, floral plates & orange cutlery crock
+ * pure, seamless, ZERO-BOX transparent cutouts:
+ *   1) stoveRef     — ENTIRE coral-red gas stove, knobs, hose, sage skillet & green Dutch oven pot
+ *   2) leftItemsRef — black mini oven, sky-blue mixer grinder + jar, orange cutlery crock & floral plates
  *
- * Wall items, oven mitts, oil bottle, dark granite counter & fluted wood stay 100% static underneath!
+ * Uses the exact diagonal line of the stove's front-left edge so zero corner of the stove
+ * ever gets sliced onto the left layer, plus morphological alpha-closing so dark green/black
+ * cookware stays 100% solid with zero granite speckle showing through.
  */
 export function Frame2CleanPlateLayers({
   stoveRef,
@@ -47,7 +49,6 @@ export function Frame2CleanPlateLayers({
         const leftCanvas = leftItemsRef.current
         if (!stoveCanvas || !leftCanvas) return
 
-        // Optimal mobile processing width (crisp Retina clarity, fast ~20ms diff!)
         const targetW = Math.min(720, fullImg.naturalWidth || 720)
         const aspect = (fullImg.naturalHeight || 1280) / (fullImg.naturalWidth || 720)
         const targetH = Math.round(targetW * aspect)
@@ -64,66 +65,111 @@ export function Frame2CleanPlateLayers({
         ctxA.drawImage(fullImg, 0, 0, targetW, targetH)
         ctxB.drawImage(baseImg, 0, 0, targetW, targetH)
 
-        const fullData = ctxA.getImageData(0, 0, targetW, targetH)
-        const baseData = ctxB.getImageData(0, 0, targetW, targetH)
+        const fPx = ctxA.getImageData(0, 0, targetW, targetH).data
+        const bPx = ctxB.getImageData(0, 0, targetW, targetH).data
 
-        const fPx = fullData.data
-        const bPx = baseData.data
+        const totalPx = targetW * targetH
+        // Separate raw binary/soft alpha maps so we can close internal holes in dark green pot / black oven
+        const stoveAlpha = new Float32Array(totalPx)
+        const leftAlpha = new Float32Array(totalPx)
+
+        const lowT = 16
+        const highT = 40
+        const invRange = 1 / (highT - lowT)
+
+        for (let y = 0; y < targetH; y++) {
+          const ny = y / targetH
+          if (ny < 0.44 || ny > 0.90) continue
+
+          // Exact diagonal boundary along the coral-red stove's left front edge:
+          // (x: 0.375, y: 0.59) -> (x: 0.615, y: 0.77) -> right of this line is STOVE, left is PLATES/MIXER!
+          const stoveLeftEdgeX =
+            ny <= 0.59
+              ? 0.385
+              : ny >= 0.77
+                ? 0.64
+                : 0.375 + ((ny - 0.59) / (0.77 - 0.59)) * (0.615 - 0.375)
+
+          for (let x = 0; x < targetW; x++) {
+            const nx = x / targetW
+            const pIdx = y * targetW + x
+            const idx = pIdx * 4
+
+            const dr = Math.abs(fPx[idx] - bPx[idx])
+            const dg = Math.abs(fPx[idx + 1] - bPx[idx + 1])
+            const db = Math.abs(fPx[idx + 2] - bPx[idx + 2])
+            const diff = Math.max(dr, dg, db) * 0.62 + (dr + dg + db) * 0.2
+
+            // Inside the known dark cookware silhouettes (green Dutch oven, coral stove, black mini oven),
+            // allow a gentler difference threshold so dark-on-dark granite never punches holes
+            const inGreenPotOrStove =
+              nx >= stoveLeftEdgeX && ny >= 0.46 && ny <= 0.785
+            const inBlackOven =
+              nx >= 0.03 && nx <= 0.30 && ny >= 0.50 && ny <= 0.64
+
+            const localLow = inGreenPotOrStove || inBlackOven ? 10 : lowT
+            const localInv = inGreenPotOrStove || inBlackOven ? 1 / 24 : invRange
+
+            if (diff <= localLow) continue
+
+            let a = (diff - localLow) * localInv
+            if (a > 1) a = 1
+            a = a * a * (3 - 2 * a)
+
+            // Route strictly by diagonal stove edge so zero stove piece ends up on the left layer!
+            if (inGreenPotOrStove) {
+              stoveAlpha[pIdx] = a
+            } else if (nx < stoveLeftEdgeX && nx <= 0.635 && ny >= 0.48 && ny <= 0.895) {
+              leftAlpha[pIdx] = a
+            }
+          }
+        }
+
+        // Fast horizontal+vertical hole-closing pass so dark green pot & oven interiors are 100% solid
+        const closeHoles = (src: Float32Array): Float32Array => {
+          const out = new Float32Array(src)
+          const r = 4
+          for (let y = r; y < targetH - r; y++) {
+            const row = y * targetW
+            for (let x = r; x < targetW - r; x++) {
+              const p = row + x
+              if (src[p] >= 0.92) continue
+              // Check if surrounded left+right OR up+down by opaque pixels
+              const hasL = src[p - r] > 0.65 || src[p - 2] > 0.65
+              const hasR = src[p + r] > 0.65 || src[p + 2] > 0.65
+              const hasU = src[p - r * targetW] > 0.65 || src[p - 2 * targetW] > 0.65
+              const hasD = src[p + r * targetW] > 0.65 || src[p + 2 * targetW] > 0.65
+              if ((hasL && hasR) || (hasU && hasD)) {
+                out[p] = 1
+              }
+            }
+          }
+          return out
+        }
+
+        const solidStoveA = closeHoles(stoveAlpha)
+        const solidLeftA = closeHoles(leftAlpha)
 
         const stoveImgData = new ImageData(targetW, targetH)
         const leftImgData = new ImageData(targetW, targetH)
         const sPx = stoveImgData.data
         const lPx = leftImgData.data
 
-        // Smooth thresholds tuned for granite texture variance vs vivid cookware/appliances
-        const lowT = 22
-        const highT = 56
-        const invRange = 1 / (highT - lowT)
-
-        for (let y = 0; y < targetH; y++) {
-          const ny = y / targetH
-          // Strictly ignore upper wall (y < 0.44) & lower wood base (y > 0.90) where nothing movable sits
-          const inVerticalBand = ny >= 0.44 && ny <= 0.91
-
-          for (let x = 0; x < targetW; x++) {
-            if (!inVerticalBand) continue
-            const nx = x / targetW
-            const idx = (y * targetW + x) * 4
-
-            const dr = Math.abs(fPx[idx] - bPx[idx])
-            const dg = Math.abs(fPx[idx + 1] - bPx[idx + 1])
-            const db = Math.abs(fPx[idx + 2] - bPx[idx + 2])
-            // Weighted Euclidean-ish perceptual color delta
-            const diff = Math.max(dr, dg, db) * 0.6 + (dr + dg + db) * 0.22
-
-            if (diff <= lowT) continue
-
-            let alphaNorm = (diff - lowT) * invRange
-            if (alphaNorm > 1) alphaNorm = 1
-            // Smoothstep curve for buttery anti-aliased silhouettes
-            alphaNorm = alphaNorm * alphaNorm * (3 - 2 * alphaNorm)
-            const alphaByte = Math.round(alphaNorm * 255)
-
-            // Exact clean split between LEFT items (oven, mixer + jar, plates + petals, crock)
-            // and RIGHT items (coral-red stove, sage skillet, green Dutch oven pot)
-            const isLeftZone =
-              nx < 0.388 ||
-              (ny > 0.68 && nx < 0.625) // Floral plate stack + scattered petals belong to left entrance
-
-            const isStoveZone =
-              !isLeftZone && nx >= 0.38 && ny >= 0.45 && ny <= 0.785
-
-            if (isStoveZone) {
-              sPx[idx] = fPx[idx]
-              sPx[idx + 1] = fPx[idx + 1]
-              sPx[idx + 2] = fPx[idx + 2]
-              sPx[idx + 3] = alphaByte
-            } else if (isLeftZone && nx <= 0.63 && ny >= 0.48 && ny <= 0.90) {
-              lPx[idx] = fPx[idx]
-              lPx[idx + 1] = fPx[idx + 1]
-              lPx[idx + 2] = fPx[idx + 2]
-              lPx[idx + 3] = alphaByte
-            }
+        for (let p = 0; p < totalPx; p++) {
+          const i = p * 4
+          const sa = solidStoveA[p]
+          if (sa > 0.02) {
+            sPx[i] = fPx[i]
+            sPx[i + 1] = fPx[i + 1]
+            sPx[i + 2] = fPx[i + 2]
+            sPx[i + 3] = Math.round(sa * 255)
+          }
+          const la = solidLeftA[p]
+          if (la > 0.02) {
+            lPx[i] = fPx[i]
+            lPx[i + 1] = fPx[i + 1]
+            lPx[i + 2] = fPx[i + 2]
+            lPx[i + 3] = Math.round(la * 255)
           }
         }
 
@@ -138,7 +184,7 @@ export function Frame2CleanPlateLayers({
         lCtx.putImageData(leftImgData, 0, 0)
         readyRef.current = true
       } catch {
-        // Silent graceful fallback: base + master full image still crossfade cleanly
+        // Silent graceful fallback
       }
     }
 
