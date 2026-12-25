@@ -83,7 +83,7 @@ export function App() {
 
   const handleWeddingGifting = () => {
     scrollToShop()
-    showToast('Wedding & festive gifting — call +91 891 255 4422')
+    showToast('Wedding & festive gifting — call +91 91542 19753 / +91 98661 22953')
   }
 
   const totalCount = cart.reduce((sum, entry) => sum + entry.quantity, 0)

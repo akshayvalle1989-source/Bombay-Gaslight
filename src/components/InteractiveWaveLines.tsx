@@ -25,7 +25,7 @@ export function InteractiveWaveLines({
   strokeColor = 'rgba(22, 33, 62, 0.13)',
   className = 'z-0',
   cutoutPolygons,
-  alwaysVisible = false,
+  alwaysVisible = true,
 }: InteractiveWaveLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 

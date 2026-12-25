@@ -2,7 +2,6 @@ import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 're
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown } from 'lucide-react'
-import { RECIPE_NOTES, type RecipeNote } from '../data/products'
 import { InteractiveWaveLines, type WavePoint } from './InteractiveWaveLines'
 import { VideoWatermarkHeal } from './VideoWatermarkHeal'
 
@@ -20,22 +19,11 @@ interface HeroStoryboardProps {
   onAddRecipeBundle: (bundleIds: string[], title: string) => void
 }
 
-const FRAME2_TYPEWRITER_WORDS = [
-  'Every',
-  'Flame,',
-  'Every',
-  'Pan,',
-  'Every',
-  'Spare.',
-  'All',
-  'Here.',
-]
-
 const FRAME2_HEADLINE_WORDS = [
-  { text: 'Gaslight', italic: false, line: 0 },
-  { text: 'your', italic: false, line: 0 },
-  { text: 'indecisions', italic: true, line: 1 },
-  { text: 'away!', italic: false, line: 1 },
+  { text: 'Gaslight', line: 0 },
+  { text: 'your', line: 0 },
+  { text: 'indecisions', line: 1 },
+  { text: 'away!', line: 1 },
 ]
 
 const FRAME1_BLOCKOUT_WORDS = [
@@ -45,13 +33,11 @@ const FRAME1_BLOCKOUT_WORDS = [
   { text: 'flame.', italic: true, line: 1 },
 ]
 
-const SHUTTER_SLAT_COUNT = 12
-
 /**
  * Tight normalized (0..1) cutout polygon matching the polka-dot stove box & lit flame
  * inside mobile-hero-stove-4k.jpg (9:16 locked box). Zero wave lines draw inside it.
  */
-const FRAME1_STOVE_CUTOUT: readonly WavePoint[] = [
+const FRAME1_STOVE_CUTOUT_MOBILE: readonly WavePoint[] = [
   [0.055, 0.555],
   [0.055, 0.640],
   [0.140, 0.688],
@@ -68,77 +54,89 @@ const FRAME1_STOVE_CUTOUT: readonly WavePoint[] = [
   [0.170, 0.495],
 ]
 
-const FRAME1_WAVE_CUTOUTS = [FRAME1_STOVE_CUTOUT] as const
+/**
+ * Tight normalized (0..1) cutout polygon matching the polka-dot stove box & lit flame
+ * inside desktop-hero-stove.jpg (16:9 locked box). Zero wave lines draw inside it.
+ */
+const FRAME1_STOVE_CUTOUT_DESKTOP: readonly WavePoint[] = [
+  [0.458, 0.375],
+  [0.458, 0.545],
+  [0.505, 0.610],
+  [0.640, 0.875],
+  [0.705, 0.875],
+  [1.000, 0.720],
+  [1.000, 0.215],
+  [0.748, 0.295],
+  [0.728, 0.145],
+  [0.635, 0.145],
+  [0.615, 0.335],
+]
+
+const MOBILE_WAVE_CUTOUTS = [FRAME1_STOVE_CUTOUT_MOBILE] as const
+const DESKTOP_WAVE_CUTOUTS = [FRAME1_STOVE_CUTOUT_DESKTOP] as const
 
 const STAGE_META = [
-  { id: 'stove', label: 'Blue flame', accent: '#38bdf8', progress: 0.0 },
-  { id: 'spread', label: 'The spread', accent: '#dc5042', progress: 0.56 },
-  { id: 'cabinets', label: 'Gaslight', accent: '#f4cf5d', progress: 0.94 },
+  { id: 'stove', label: 'The flame', accent: '#EFEE32', progress: 0.0 },
+  { id: 'spread', label: 'The kitchen', accent: '#dc5042', progress: 0.50 },
+  { id: 'bronze', label: 'Crafted', accent: '#f4cf5d', progress: 0.94 },
 ]
 
 export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardProps>(
   function HeroStoryboard({ preloaderDone, onShopClick, onAddRecipeBundle }, ref) {
+    // Keep external prop contract intact while Frame 2/3 run cleanly without inline CTAs
+    void onShopClick
+    void onAddRecipeBundle
+
     const [activeStage, setActiveStage] = useState(0)
-    const [addedTicket, setAddedTicket] = useState<string | null>(null)
     const [legacyYears, setLegacyYears] = useState(0)
 
     const trackRef = useRef<HTMLElement>(null)
     const parallaxRef = useRef<HTMLDivElement>(null)
     const scrollProgressRef = useRef<HTMLDivElement>(null)
 
-    // Stage layers
+    // Unified Frame 1 layers & shared typography refs (desktop + mobile)
     const frame1WrapRef = useRef<HTMLDivElement>(null)
-    const frame2WrapRef = useRef<HTMLDivElement>(null)
-    const mobileF2WrapRef = useRef<HTMLDivElement>(null)
-    const mobileF2FullRef = useRef<HTMLImageElement>(null)
-    const mobileF2EmptyRef = useRef<HTMLImageElement>(null)
-    const mobileF2FloatingStoveRef = useRef<HTMLDivElement>(null)
-    const mobileF2StoveShadowRef = useRef<HTMLDivElement>(null)
-    const mobileF2SteamRef = useRef<HTMLDivElement>(null)
-    const mobileF2FlameRef = useRef<HTMLDivElement>(null)
-    const mobileF2HeadlineRef = useRef<HTMLDivElement>(null)
-    const mobileF2HeadlineWordRefs = useRef<(HTMLSpanElement | null)[]>([])
-    const mobileF2CursorRef = useRef<HTMLSpanElement>(null)
-    const mobileStackBackdropRef = useRef<HTMLDivElement>(null)
-    const mobileStackAccentRef = useRef<HTMLDivElement>(null)
-    const mobileF3WrapRef = useRef<HTMLDivElement>(null)
-    const mobileF3VideoRef = useRef<HTMLVideoElement>(null)
-    const mobileF3CopyRef = useRef<HTMLDivElement>(null)
-    const frame2BaseRef = useRef<HTMLImageElement>(null)
-    const frame2LeftWingRef = useRef<HTMLDivElement>(null)
-    const frame2RightWingRef = useRef<HTMLDivElement>(null)
-    const frame2FullLockRef = useRef<HTMLImageElement>(null)
-    const frame2SteamRef = useRef<HTMLDivElement>(null)
-    const frame3WrapRef = useRef<HTMLDivElement>(null)
-
-    // Typography & UI refs
     const frame1CopyRef = useRef<HTMLDivElement>(null)
     const frame1HintRef = useRef<HTMLDivElement>(null)
-    const mobileQuantifierRef = useRef<HTMLDivElement>(null)
-    const mobileFrame1HeadlineRef = useRef<HTMLDivElement>(null)
-    const mobileBlockWordTextRefs = useRef<(HTMLSpanElement | null)[]>([])
-    const mobileBlockWordCurtainRefs = useRef<(HTMLSpanElement | null)[]>([])
-    const mobileFrame2WordsWrapRef = useRef<HTMLDivElement>(null)
-    const mobileFrame2WordRefs = useRef<(HTMLSpanElement | null)[]>([])
-    const mobileShutterWrapRef = useRef<HTMLDivElement>(null)
-    const mobileShutterSlatRefs = useRef<(HTMLDivElement | null)[]>([])
-    const ticketsRailRef = useRef<HTMLDivElement>(null)
-    const doorNotesRef = useRef<HTMLDivElement>(null)
-    const frame3CopyRef = useRef<HTMLDivElement>(null)
-    const frame3SubRef = useRef<HTMLDivElement>(null)
+    const quantifierRef = useRef<HTMLDivElement>(null)
+    const frame1HeadlineRef = useRef<HTMLDivElement>(null)
+    const blockWordTextRefs = useRef<(HTMLSpanElement | null)[]>([])
+    const blockWordCurtainRefs = useRef<(HTMLSpanElement | null)[]>([])
 
-    // Mobile-only Frame 1 post-preloader intro:
-    // 1) Transparent glass numeric quantifier counts 0+ -> 75+ (matching reference video)
+    // Unified Frame 2 (Amalfi open-window stove-pivot kitchen)
+    const f2WrapRef = useRef<HTMLDivElement>(null)
+    const mobileF2FullRef = useRef<HTMLImageElement>(null)
+    const deskF2FullRef = useRef<HTMLImageElement>(null)
+    const mobileF2FloatingStoveRef = useRef<HTMLDivElement>(null)
+    const deskF2FloatingStoveRef = useRef<HTMLDivElement>(null)
+    const mobileF2StoveShadowRef = useRef<HTMLDivElement>(null)
+    const deskF2StoveShadowRef = useRef<HTMLDivElement>(null)
+    const mobileF2FlameRef = useRef<HTMLDivElement>(null)
+    const deskF2FlameRef = useRef<HTMLDivElement>(null)
+    const mobileF2SteamRef = useRef<HTMLDivElement>(null)
+    const deskF2SteamRef = useRef<HTMLDivElement>(null)
+    const f2HeadlineRef = useRef<HTMLDivElement>(null)
+    const f2HeadlineWordRefs = useRef<(HTMLSpanElement | null)[]>([])
+    const f2CursorRef = useRef<HTMLSpanElement>(null)
+
+    // Unified Stacked Cards Transition + Frame 3 (Bronze, Steel, Ceramic)
+    const stackBackdropRef = useRef<HTMLDivElement>(null)
+    const stackAccentRef = useRef<HTMLDivElement>(null)
+    const f3WrapRef = useRef<HTMLDivElement>(null)
+    const mobileF3VideoRef = useRef<HTMLVideoElement>(null)
+    const f3CopyRef = useRef<HTMLDivElement>(null)
+
+    // Post-preloader Frame 1 intro on BOTH desktop & mobile:
+    // 1) Compact transparent glass numeric quantifier counts 0+ -> 75+
     // 2) "Before everything, the flame." plays the Osmo block-out text reveal animation
     useEffect(() => {
       if (!preloaderDone) return
-      if (window.innerWidth >= 768) return
 
       const counter = { val: 0 }
-      const qEl = mobileQuantifierRef.current
-      const hEl = mobileFrame1HeadlineRef.current
-      const texts = mobileBlockWordTextRefs.current
-      const curtains = mobileBlockWordCurtainRefs.current
+      const qEl = quantifierRef.current
+      const hEl = frame1HeadlineRef.current
+      const texts = blockWordTextRefs.current
+      const curtains = blockWordCurtainRefs.current
 
       const tl = gsap.timeline()
 
@@ -166,8 +164,6 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         tl.set(hEl, { opacity: 1 }, 0)
       }
 
-      // Exact osmo-block-out-text-reveal choreography:
-      // Each block grows up vertically -> snaps word visible underneath -> sweeps right to vanish
       FRAME1_BLOCKOUT_WORDS.forEach((_, idx) => {
         const textEl = texts[idx]
         const curtainEl = curtains[idx]
@@ -204,7 +200,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
       }
     }, [preloaderDone])
 
-    // Subtle real-time 2.5D mouse parallax across the whole viewport (desktop fine pointer only)
+    // Subtle real-time 2.5D mouse parallax across desktop viewport (fine pointer only)
     useEffect(() => {
       const el = parallaxRef.current
       if (!el) return
@@ -232,90 +228,63 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
       }
     }, [])
 
-    // Master interactive scroll-driven GSAP ScrollTrigger choreography
+    // Master unified scroll-driven GSAP ScrollTrigger choreography (desktop + mobile)
     useEffect(() => {
       const track = trackRef.current
       if (!track) return
 
       const ctx = gsap.context(() => {
-        /* ---------------------- Initial Start State ---------------------- */
-        gsap.set(frame1WrapRef.current, { opacity: 1, scale: 1 })
-        gsap.set(frame2WrapRef.current, { opacity: 0, scale: 1.0, yPercent: 0 })
-        const f2HeadlineWords = mobileF2HeadlineWordRefs.current.filter(
+        const f2FullEls = [mobileF2FullRef.current, deskF2FullRef.current].filter(Boolean)
+        const f2StoveEls = [
+          mobileF2FloatingStoveRef.current,
+          deskF2FloatingStoveRef.current,
+        ].filter(Boolean)
+        const f2ShadowEls = [
+          mobileF2StoveShadowRef.current,
+          deskF2StoveShadowRef.current,
+        ].filter(Boolean)
+        const f2FlameEls = [mobileF2FlameRef.current, deskF2FlameRef.current].filter(Boolean)
+        const f2SteamEls = [mobileF2SteamRef.current, deskF2SteamRef.current].filter(Boolean)
+        const f2HeadlineWords = f2HeadlineWordRefs.current.filter(
           Boolean
         ) as HTMLSpanElement[]
 
-        gsap.set(mobileF2WrapRef.current, {
+        /* ---------------------- Initial Start State ---------------------- */
+        gsap.set(frame1WrapRef.current, { opacity: 1, scale: 1 })
+        gsap.set(frame1CopyRef.current, { opacity: 1, y: 0 })
+        gsap.set(frame1HintRef.current, { opacity: 1, y: 0 })
+
+        gsap.set(f2WrapRef.current, {
           opacity: 0,
           scale: 1.0,
           yPercent: 0,
           borderRadius: 0,
         })
-        // Utensils reveal cleanly over the empty counter right as the stove lands
-        gsap.set(mobileF2FullRef.current, { opacity: 0, scale: 1.0, y: 0 })
-        gsap.set(mobileF2EmptyRef.current, { opacity: 1 })
-        // Stove starts scaled down off-screen TOP ready to descend through the 3 scroll beats
-        gsap.set(mobileF2FloatingStoveRef.current, {
-          y: '-82vh',
-          scale: 0.64,
-          opacity: 0,
-        })
-        gsap.set(mobileF2StoveShadowRef.current, { opacity: 0, scale: 0.45 })
-        gsap.set(mobileF2SteamRef.current, { opacity: 0 })
-        gsap.set(mobileF2FlameRef.current, { opacity: 0 })
-        gsap.set(mobileF2HeadlineRef.current, { opacity: 0 })
-        gsap.set(mobileF2CursorRef.current, { opacity: 0 })
+        gsap.set(f2FullEls, { opacity: 0, scale: 1.0, y: 0 })
+        gsap.set(f2StoveEls, { y: '-82vh', scale: 0.64, opacity: 0 })
+        gsap.set(f2ShadowEls, { opacity: 0, scale: 0.45 })
+        gsap.set(f2FlameEls, { opacity: 0 })
+        gsap.set(f2SteamEls, { opacity: 0 })
+        gsap.set(f2HeadlineRef.current, { opacity: 0 })
+        gsap.set(f2CursorRef.current, { opacity: 0 })
         if (f2HeadlineWords.length > 0) {
           gsap.set(f2HeadlineWords, { opacity: 0, y: 10, filter: 'blur(4px)' })
         }
-        gsap.set(mobileStackBackdropRef.current, { opacity: 0 })
-        gsap.set(mobileStackAccentRef.current, {
+
+        gsap.set(stackBackdropRef.current, { opacity: 0 })
+        gsap.set(stackAccentRef.current, {
           opacity: 0,
           yPercent: 0,
           scale: 0.94,
           borderRadius: 20,
         })
-        gsap.set(mobileF3WrapRef.current, {
+        gsap.set(f3WrapRef.current, {
           opacity: 0,
           scale: 0.88,
           yPercent: -4,
           borderRadius: 22,
         })
-        gsap.set(mobileF3CopyRef.current, { opacity: 0, y: 18 })
-        gsap.set(frame2BaseRef.current, { opacity: 1 })
-        // Left appliances (kettle, mixer grinder, brass lantern) staged off-screen LEFT
-        gsap.set(frame2LeftWingRef.current, { xPercent: -38, opacity: 0 })
-        // Right appliances (sandwich maker, toaster, cutlery crock, spice canisters) staged off-screen RIGHT
-        gsap.set(frame2RightWingRef.current, { xPercent: 38, opacity: 0 })
-        // Final full seamless lock image (zero feathering seams once both sides land!)
-        gsap.set(frame2FullLockRef.current, { opacity: 0 })
-        gsap.set(frame2SteamRef.current, { opacity: 0 })
-        // Frame 3 staged zoomed-in for true camera dolly zoom-out
-        gsap.set(frame3WrapRef.current, { opacity: 0, scale: 1.32 })
-
-        // Sticky notes staged off-screen TOP, horizontally dead-center between both cabinets
-        gsap.set(ticketsRailRef.current, { y: '-140%', opacity: 0, pointerEvents: 'none' })
-
-        const isMobileViewport = window.innerWidth < 768
-        const f2Words = mobileFrame2WordRefs.current.filter(Boolean) as HTMLSpanElement[]
-
-        gsap.set(frame1CopyRef.current, { opacity: 1, y: 0 })
-        gsap.set(frame1HintRef.current, { opacity: 1, y: 0 })
-        gsap.set(doorNotesRef.current, { opacity: 0, pointerEvents: 'none' })
-        if (mobileFrame2WordsWrapRef.current) {
-          gsap.set(mobileFrame2WordsWrapRef.current, { opacity: 0 })
-        }
-        if (f2Words.length > 0) {
-          gsap.set(f2Words, { opacity: 0, y: 12, filter: 'blur(4px)' })
-        }
-        // On mobile, Frame 3 headline enters from off-screen top; desktop stays untouched
-        gsap.set(
-          frame3CopyRef.current,
-          isMobileViewport
-            ? { opacity: 0, y: '-36vh', scale: 0.98 }
-            : { opacity: 0, y: 26, scale: 0.96 }
-        )
-        gsap.set(frame3SubRef.current, { opacity: 0, y: 18, pointerEvents: 'none' })
+        gsap.set(f3CopyRef.current, { opacity: 0, y: 18 })
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -329,284 +298,94 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 scrollProgressRef.current.style.transform = `scaleX(${p})`
               }
               if (p < 0.20) setActiveStage(0)
-              else if (p < 0.72) setActiveStage(1)
+              else if (p < 0.68) setActiveStage(1)
               else setActiveStage(2)
             },
           },
         })
 
         /* ================================================================== */
-        /* [0 → 18] FRAME 1 -> FRAME 2                                        */
-        /* - Mobile (<768px): Shutter removed — continuous stove-pivot        */
-        /*   levitation directly into the 9:16 Amalfi stone-arch kitchen!     */
-        /* - Desktop (>=768px): Original smooth crossfade (untouched)         */
+        /* [0 -> 14] FRAME 1 -> OPEN-WINDOW EMPTY AMALFI FRAME 2              */
         /* ================================================================== */
-        const shutterSlats = mobileShutterSlatRefs.current.filter(Boolean) as HTMLDivElement[]
-        if (mobileShutterWrapRef.current) {
-          gsap.set(mobileShutterWrapRef.current, { opacity: 0 })
-        }
-        if (shutterSlats.length > 0) {
-          gsap.set(shutterSlats, { scaleY: 0, transformOrigin: 'bottom center' })
-        }
-
         tl.to(frame1HintRef.current, { opacity: 0, y: -12, duration: 5, ease: 'power1.in' }, 1)
-
-        if (isMobileViewport) {
-          // Crossfade into open-window empty Amalfi Frame 2 space (no shutter wipe transition!)
-          tl.to(frame1CopyRef.current, { opacity: 0, y: -20, duration: 6, ease: 'power2.in' }, 3)
-          tl.to(frame1WrapRef.current, { opacity: 0, duration: 8, ease: 'power2.inOut' }, 5)
-          tl.to(mobileF2WrapRef.current, { opacity: 1, duration: 8, ease: 'power2.inOut' }, 6)
-
-          // SCROLL 1 [8 -> 17]: Scaled-down stove enters upper Frame 2 space from TOP
-          tl.to(
-            mobileF2FloatingStoveRef.current,
-            { opacity: 1, duration: 3, ease: 'power1.out' },
-            8
-          )
-          tl.to(
-            mobileF2FloatingStoveRef.current,
-            { y: '-44vh', scale: 0.72, duration: 9, ease: 'power2.out' },
-            8
-          )
-          tl.to(
-            mobileF2StoveShadowRef.current,
-            { opacity: 0.18, scale: 0.58, duration: 9, ease: 'power1.out' },
-            8
-          )
-
-          // SCROLL 2 [17 -> 26]: Stove glides smoothly into MID-FRAME of Frame 2
-          tl.to(
-            mobileF2FloatingStoveRef.current,
-            { y: '-22vh', scale: 0.88, duration: 9, ease: 'power2.inOut' },
-            17
-          )
-          tl.to(
-            mobileF2StoveShadowRef.current,
-            { opacity: 0.42, scale: 0.82, duration: 9, ease: 'power1.inOut' },
-            17
-          )
-
-          // SCROLL 3 [26 -> 35]: Stove descends & lands solidly onto the wooden counter
-          tl.to(
-            mobileF2FloatingStoveRef.current,
-            { y: 0, scale: 1.0, duration: 9, ease: 'power3.out' },
-            26
-          )
-          tl.to(
-            mobileF2StoveShadowRef.current,
-            { opacity: 0.72, scale: 1.0, duration: 9, ease: 'power2.out' },
-            26
-          )
-
-          // SCROLL 4 [35 -> 47]: Right as the stove lands, all utensils on both sides reveal cleanly onto the empty counter!
-          tl.to(
-            mobileF2FullRef.current,
-            { opacity: 1, duration: 10, ease: 'power2.out' },
-            35
-          )
-          tl.to(
-            mobileF2FloatingStoveRef.current,
-            { opacity: 0, duration: 5, ease: 'none' },
-            40
-          )
-          tl.to(
-            mobileF2StoveShadowRef.current,
-            { opacity: 0, duration: 5, ease: 'none' },
-            40
-          )
-          tl.to(mobileF2FlameRef.current, { opacity: 1, duration: 6, ease: 'power2.out' }, 41)
-          tl.to(mobileF2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 42)
-
-          // SCROLL 5 [47 -> 56]: Butter-yellow typewriter headline appears in open window
-          tl.set(mobileF2HeadlineRef.current, { opacity: 1 }, 47)
-          tl.to(mobileF2CursorRef.current, { opacity: 1, duration: 1.5 }, 47)
-          if (f2HeadlineWords.length > 0) {
-            tl.to(
-              f2HeadlineWords,
-              {
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-                duration: 4.5,
-                stagger: 2.3,
-                ease: 'power2.out',
-              },
-              47.5
-            )
-          }
-          tl.to(mobileF2CursorRef.current, { opacity: 0, duration: 2.5 }, 57)
-
-          // Osmo Stacked Cards Transition (Frame 2 -> untouched Frame 3 Bronze/Steel/Ceramic)
-          tl.to(mobileStackBackdropRef.current, { opacity: 1, duration: 4, ease: 'none' }, 60)
-          tl.set(mobileStackAccentRef.current, { opacity: 1 }, 60)
-          tl.set(mobileF3WrapRef.current, { opacity: 1 }, 60)
-
-          tl.to(
-            mobileF2WrapRef.current,
-            { scale: 0.92, yPercent: 4, borderRadius: 20, duration: 7, ease: 'power2.out' },
-            60
-          )
-          tl.to(
-            mobileStackAccentRef.current,
-            { scale: 0.95, yPercent: 1, duration: 7, ease: 'power2.out' },
-            60
-          )
-          tl.to(
-            mobileF3WrapRef.current,
-            { scale: 0.9, yPercent: -2, duration: 7, ease: 'power2.out' },
-            60
-          )
-
-          tl.to(
-            mobileF2WrapRef.current,
-            { yPercent: 108, duration: 10, ease: 'power3.in' },
-            67
-          )
-          tl.to(
-            mobileStackAccentRef.current,
-            { yPercent: 108, duration: 10, ease: 'power3.in' },
-            70
-          )
-          tl.to(
-            mobileF3WrapRef.current,
-            { scale: 1, yPercent: 0, borderRadius: 0, duration: 12, ease: 'power3.out' },
-            73
-          )
-          tl.to(
-            mobileF3CopyRef.current,
-            { opacity: 1, y: 0, duration: 9, ease: 'power3.out' },
-            78
-          )
-        } else {
-          tl.to(frame1CopyRef.current, { opacity: 0, y: -26, duration: 10, ease: 'power2.in' }, 7)
-          // Smooth transition into Frame 2 base (center stove + open upper cabinets, NO side appliances yet, NO text tag!)
-          tl.to(frame2WrapRef.current, { opacity: 1, duration: 12, ease: 'power2.inOut' }, 8)
-          tl.to(frame1WrapRef.current, { opacity: 0, scale: 0.985, duration: 11, ease: 'power2.inOut' }, 10)
-        }
+        tl.to(frame1CopyRef.current, { opacity: 0, y: -20, duration: 6, ease: 'power2.in' }, 3)
+        tl.to(frame1WrapRef.current, { opacity: 0, duration: 8, ease: 'power2.inOut' }, 5)
+        tl.to(f2WrapRef.current, { opacity: 1, duration: 8, ease: 'power2.inOut' }, 6)
 
         /* ================================================================== */
-        /* [19 → 39] LEFT WING ARRIVES FROM LEFT (kettle, mixer, lantern)     */
+        /* [8 -> 35] POLKA-DOT STOVE DROP-IN (top -> mid-frame -> lands)      */
         /* ================================================================== */
-        tl.to(
-          frame2LeftWingRef.current,
-          { opacity: 1, duration: 5, ease: 'power1.out' },
-          19
-        )
-        tl.to(
-          frame2LeftWingRef.current,
-          { xPercent: 0, duration: 20, ease: 'power3.out' },
-          19
-        )
+        tl.to(f2StoveEls, { opacity: 1, duration: 3, ease: 'power1.out' }, 8)
+        tl.to(f2StoveEls, { y: '-44vh', scale: 0.72, duration: 9, ease: 'power2.out' }, 8)
+        tl.to(f2ShadowEls, { opacity: 0.18, scale: 0.58, duration: 9, ease: 'power1.out' }, 8)
+
+        tl.to(f2StoveEls, { y: '-22vh', scale: 0.88, duration: 9, ease: 'power2.inOut' }, 17)
+        tl.to(f2ShadowEls, { opacity: 0.42, scale: 0.82, duration: 9, ease: 'power1.inOut' }, 17)
+
+        tl.to(f2StoveEls, { y: 0, scale: 1.0, duration: 9, ease: 'power3.out' }, 26)
+        tl.to(f2ShadowEls, { opacity: 0.72, scale: 1.0, duration: 9, ease: 'power2.out' }, 26)
 
         /* ================================================================== */
-        /* [39 → 59] RIGHT WING ARRIVES FROM RIGHT + STICKY NOTES FROM TOP    */
-        /*           into the EXACT MIDDLE between both upper cabinets!       */
+        /* [35 -> 47] CLEAN UTENSILS REVEAL FROM EMPTY COUNTER (zero blur!)   */
         /* ================================================================== */
-        tl.to(
-          frame2RightWingRef.current,
-          { opacity: 1, duration: 5, ease: 'power1.out' },
-          38
-        )
-        tl.to(
-          frame2RightWingRef.current,
-          { xPercent: 0, duration: 20, ease: 'power3.out' },
-          38
-        )
+        tl.to(f2FullEls, { opacity: 1, duration: 10, ease: 'power2.out' }, 35)
+        tl.to(f2StoveEls, { opacity: 0, duration: 5, ease: 'none' }, 40)
+        tl.to(f2ShadowEls, { opacity: 0, duration: 5, ease: 'none' }, 40)
+        tl.to(f2FlameEls, { opacity: 1, duration: 6, ease: 'power2.out' }, 41)
+        tl.to(f2SteamEls, { opacity: 1, duration: 8, ease: 'power2.out' }, 42)
 
-        // Sticky notes drop straight down from off-screen top at the exact same time!
-        tl.to(
-          ticketsRailRef.current,
-          { opacity: 1, duration: 5, ease: 'power1.out' },
-          38
-        )
-        tl.to(
-          ticketsRailRef.current,
-          { y: '0%', pointerEvents: 'auto', duration: 20, ease: 'power3.out' },
-          38
-        )
-
-        // Mobile-only Apple-style word-by-word typewriter reveal below Frame 2 animation
-        if (isMobileViewport && mobileFrame2WordsWrapRef.current && f2Words.length > 0) {
+        /* ================================================================== */
+        /* [47 -> 57] GREAT VIBES YELLOW + ORANGE CONTOUR TYPEWRITER HEADLINE */
+        /* ================================================================== */
+        tl.set(f2HeadlineRef.current, { opacity: 1 }, 47)
+        tl.to(f2CursorRef.current, { opacity: 1, duration: 1.5 }, 47)
+        if (f2HeadlineWords.length > 0) {
           tl.to(
-            mobileFrame2WordsWrapRef.current,
-            { opacity: 1, duration: 3, ease: 'none' },
-            28
-          )
-          tl.to(
-            f2Words,
+            f2HeadlineWords,
             {
               opacity: 1,
               y: 0,
               filter: 'blur(0px)',
-              duration: 5.5,
-              stagger: 2.8,
+              duration: 4.5,
+              stagger: 2.3,
               ease: 'power2.out',
             },
-            29
+            47.5
           )
         }
-
-        // Seamless full-frame photographic lock & live steam once both wings land cleanly
-        tl.to(frame2FullLockRef.current, { opacity: 1, duration: 7, ease: 'power2.out' }, 54)
-        tl.to(frame2SteamRef.current, { opacity: 1, duration: 8, ease: 'power2.out' }, 54)
-
-        // Brief composed hold [61 → 67] with zero text tag over Frame 2!
-        tl.to(frame2WrapRef.current, { scale: 1.02, duration: 6, ease: 'none' }, 61)
+        tl.to(f2CursorRef.current, { opacity: 0, duration: 2.5 }, 57)
 
         /* ================================================================== */
-        /* [67 → 85] SAME CAMERA DOLLY ZOOM-OUT → FRAME 3                     */
-        /*           ("Gaslight your indecisions away." replaces Open doors!) */
+        /* [60 -> 87] OSMO STACKED CARDS TRANSITION -> FRAME 3 BRONZE STUDIO  */
         /* ================================================================== */
-        // Retract top floating sticky notes cleanly so Frame 3 shows them taped to the doors instead
+        tl.to(stackBackdropRef.current, { opacity: 1, duration: 4, ease: 'none' }, 60)
+        tl.set(stackAccentRef.current, { opacity: 1 }, 60)
+        tl.set(f3WrapRef.current, { opacity: 1 }, 60)
+
         tl.to(
-          ticketsRailRef.current,
-          { y: '-125%', opacity: 0, pointerEvents: 'none', duration: 10, ease: 'power2.in' },
-          64
+          f2WrapRef.current,
+          { scale: 0.92, yPercent: 4, borderRadius: 20, duration: 7, ease: 'power2.out' },
+          60
         )
-        if (isMobileViewport && mobileFrame2WordsWrapRef.current) {
-          tl.to(
-            mobileFrame2WordsWrapRef.current,
-            { opacity: 0, y: 12, duration: 7, ease: 'power2.in' },
-            64
-          )
-        }
+        tl.to(
+          stackAccentRef.current,
+          { scale: 0.95, yPercent: 1, duration: 7, ease: 'power2.out' },
+          60
+        )
+        tl.to(
+          f3WrapRef.current,
+          { scale: 0.9, yPercent: -2, duration: 7, ease: 'power2.out' },
+          60
+        )
 
-        // True camera dolly zoom-out → Frame 3 (DESKTOP ONLY; completely removed on mobile!)
-        if (!isMobileViewport) {
-          tl.to(
-            frame2WrapRef.current,
-            { scale: 0.78, opacity: 0, yPercent: 3, duration: 17, ease: 'power2.inOut' },
-            67
-          )
-          tl.to(
-            frame3WrapRef.current,
-            { opacity: 1, scale: 1.0, duration: 18, ease: 'power2.inOut' },
-            68
-          )
-          tl.to(
-            doorNotesRef.current,
-            { opacity: 1, pointerEvents: 'auto', duration: 8, ease: 'power2.out' },
-            74
-          )
-
-          // Frame 3 Headline: "Gaslight your indecisions away."
-          tl.to(
-            frame3CopyRef.current,
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 11,
-              ease: 'power3.out',
-            },
-            76
-          )
-          tl.to(
-            frame3SubRef.current,
-            { opacity: 1, y: 0, pointerEvents: 'auto', duration: 9, ease: 'power2.out' },
-            80
-          )
-        }
+        tl.to(f2WrapRef.current, { yPercent: 108, duration: 10, ease: 'power3.in' }, 67)
+        tl.to(stackAccentRef.current, { yPercent: 108, duration: 10, ease: 'power3.in' }, 70)
+        tl.to(
+          f3WrapRef.current,
+          { scale: 1, yPercent: 0, borderRadius: 0, duration: 12, ease: 'power3.out' },
+          73
+        )
+        tl.to(f3CopyRef.current, { opacity: 1, y: 0, duration: 9, ease: 'power3.out' }, 78)
 
         // Calm hold before scrolling naturally into the 6-item ShopGrid
         tl.to({}, { duration: 12 }, 88)
@@ -624,59 +403,45 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
     useImperativeHandle(ref, () => ({
       replay: () => scrollToProgress(0),
-      jumpToRecipes: () => scrollToProgress(0.60),
+      jumpToRecipes: () => scrollToProgress(0.50),
       jumpToStage: (stageIndex: number) => {
         const meta = STAGE_META[Math.max(0, Math.min(STAGE_META.length - 1, stageIndex))]
         scrollToProgress(meta.progress)
       },
     }))
 
-    const handleTicketClick = (note: RecipeNote) => {
-      onAddRecipeBundle(note.bundleIds, note.title)
-      setAddedTicket(note.number)
-      window.setTimeout(() => {
-        setAddedTicket((cur) => (cur === note.number ? null : cur))
-      }, 1300)
-    }
-
     return (
       <section
         ref={trackRef}
         id="home"
         aria-label="Bombay Gaslight interactive scroll storyboard"
-        className="relative h-[440vh] w-full bg-[#d2dfef] md:h-[440vh]"
+        className="relative h-[440vh] w-full bg-[#d2dfef]"
       >
-        {/* Pinned sticky full-viewport stage (sits cleanly below 42px mobile top bar) */}
+        {/* Pinned sticky full-viewport stage */}
         <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-0 md:h-[100svh] md:min-h-[600px]">
-          {/* Mobile-only interactive wave lines background across Frames 1 & 2 (osmo reference) */}
-          <InteractiveWaveLines />
+          {/* Interactive diagonal wave lines across backdrop on BOTH mobile & desktop */}
+          <InteractiveWaveLines alwaysVisible />
 
-          {/* Mouse-move 2.5D parallax wrapper */}
-          <div ref={parallaxRef} className="absolute inset-0 will-change-transform md:inset-[-16px]">
+          {/* Subtle mouse-move 2.5D parallax wrapper */}
+          <div ref={parallaxRef} className="absolute inset-0 will-change-transform md:inset-[-14px]">
             {/* ============================================================== */}
-            {/* FRAME 1: Before everything, the flame.                         */}
-            {/* - Mobile (<768px): Full-screen 4K polka-dot stove portrait     */}
-            {/* - Desktop (>=768px): Original hero-2-stove.jpg (untouched)     */}
+            {/* FRAME 1: Polka-dot stove + blue flame + wave cutout            */}
             {/* ============================================================== */}
             <div ref={frame1WrapRef} className="absolute inset-0 will-change-transform">
-              {/* Mobile-only full-screen 4K polka-dot stove with glossy marigold gaslighter */}
+              {/* Mobile (9:16 portrait master with marigold gaslighter) */}
               <div className="md:hidden absolute inset-0 overflow-hidden">
-                {/* Locked 9:16 stage so wave-line silhouette mask stays pixel-aligned with the stove on every phone */}
                 <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                   <img
                     src="/images/mobile-hero-stove-4k.jpg"
                     alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame and marigold gaslighter"
                     className="h-full w-full object-cover object-center"
                   />
-
-                  {/* Wave lines end cleanly at the stove box via native canvas destination-out */}
                   <InteractiveWaveLines
+                    alwaysVisible
                     strokeColor="rgba(255, 250, 240, 0.28)"
                     className="z-10"
-                    cutoutPolygons={FRAME1_WAVE_CUTOUTS}
+                    cutoutPolygons={MOBILE_WAVE_CUTOUTS}
                   />
-
-                  {/* Subtle pulsing electric-blue flame glow locked to the lit left burner */}
                   <div
                     aria-hidden="true"
                     className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
@@ -692,68 +457,59 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 </div>
               </div>
 
-              {/* Desktop-only original Frame 1 canvas (completely untouched) */}
-              <div className="hidden md:block hero-stage-canvas">
-                <img
-                  src="/images/hero-2-stove.jpg"
-                  alt="Three-burner matte black glass and brass gas stove with live electric-blue flames"
-                  className="h-full w-full object-cover"
-                />
-
-                {/* Pulsing electric-blue flame glow locked to left & right burners */}
-                <div
-                  aria-hidden="true"
-                  className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-                  style={{
-                    left: '36.2%',
-                    top: '67.5%',
-                    width: '13%',
-                    height: '12%',
-                    background:
-                      'radial-gradient(ellipse at center, rgba(56,189,248,0.52) 0%, rgba(14,165,233,0.10) 60%, rgba(56,189,248,0) 80%)',
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-                  style={{
-                    left: '63.8%',
-                    top: '67.5%',
-                    width: '13%',
-                    height: '12%',
-                    animationDelay: '0.45s',
-                    background:
-                      'radial-gradient(ellipse at center, rgba(56,189,248,0.52) 0%, rgba(14,165,233,0.10) 60%, rgba(56,189,248,0) 80%)',
-                  }}
-                />
+              {/* Desktop (16:9 widescreen polka-dot stove master — spotless sky & zero watermark!) */}
+              <div className="hidden md:block absolute inset-0 overflow-hidden">
+                <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+                  <img
+                    src="/images/desktop-hero-stove.jpg"
+                    alt="Black and yellow polka-dot three-burner gas stove with live electric-blue flame"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <InteractiveWaveLines
+                    alwaysVisible
+                    strokeColor="rgba(255, 250, 240, 0.24)"
+                    className="z-10"
+                    cutoutPolygons={DESKTOP_WAVE_CUTOUTS}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="flame-glow-pulse pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+                    style={{
+                      left: '68.8%',
+                      top: '41.5%',
+                      width: '16%',
+                      height: '22%',
+                      background:
+                        'radial-gradient(ellipse at center, rgba(56,189,248,0.48) 0%, rgba(14,165,233,0.14) 55%, rgba(56,189,248,0) 82%)',
+                    }}
+                  />
+                </div>
               </div>
             </div>
 
             {/* ============================================================== */}
-            {/* MOBILE-ONLY STACKED CARDS BACKDROP + FRAME 3 BRONZE/STEEL      */}
-            {/* Matches osmo-stacked-cards-page-transition-1440x900.mp4        */}
+            {/* STACKED CARDS BACKDROP + FRAME 3 (BOTH MOBILE & DESKTOP)       */}
             {/* ============================================================== */}
             <div
-              ref={mobileStackBackdropRef}
+              ref={stackBackdropRef}
               aria-hidden="true"
-              className="md:hidden pointer-events-none absolute inset-0 z-[12] bg-[#07160f]"
+              className="pointer-events-none absolute inset-0 z-[12] bg-[#07160f]"
               style={{ opacity: 0 }}
             />
 
-            {/* Frame 3 (Mobile): Emerald spotlight studio + live steaming copper/bronze video */}
             <div
-              ref={mobileF3WrapRef}
-              className="md:hidden absolute inset-0 z-[13] overflow-hidden will-change-transform"
+              ref={f3WrapRef}
+              className="absolute inset-0 z-[13] overflow-hidden will-change-transform"
               style={{
                 opacity: 0,
                 background:
                   'radial-gradient(ellipse 85% 58% at 50% 6%, rgba(235, 190, 92, 0.24) 0%, rgba(16, 66, 40, 0.96) 52%, #082315 100%)',
               }}
             >
-              {/* Soft overhead golden spotlight cone descending onto the bronze thali set */}
+              {/* Soft overhead golden spotlight cone */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[58%] z-[1]"
                 style={{
                   background:
                     'conic-gradient(from 180deg at 50% -10%, transparent 152deg, rgba(244, 204, 112, 0.18) 174deg, rgba(255, 224, 148, 0.28) 180deg, rgba(244, 204, 112, 0.18) 186deg, transparent 208deg)',
@@ -761,8 +517,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 }}
               />
 
-              {/* Full-screen native 1080p 9:16 orbiting bronze cookware + real water caustics & steam */}
-              <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+              {/* Mobile Frame 3 video (9:16 portrait orbiting cookware + sparkle heal) */}
+              <div className="md:hidden pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                 <video
                   ref={mobileF3VideoRef}
                   src="/images/mobile-f3-bronze-1080p.mp4"
@@ -775,21 +531,34 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with rippling water reflections and rising steam"
                   className="h-full w-full object-cover object-center"
                 />
-                {/* Seamless live water patch removes bottom-right Gemini sparkle with zero crop */}
                 <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
               </div>
 
-              {/* Headline above the bronze dinner set (clean upper emerald wall) */}
+              {/* Desktop Frame 3 video (native 16:9 widescreen, zero crop, zero watermark!) */}
+              <div className="hidden md:block pointer-events-none absolute inset-0">
+                <video
+                  src="/images/mobile-f3-bronze.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label="Gleaming hammered bronze and copper cookware set under warm golden spotlight with swirling steam"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+
+              {/* Shared Frame 3 headline centered cleanly above the cookware */}
               <div
-                ref={mobileF3CopyRef}
+                ref={f3CopyRef}
                 style={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[19%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform"
+                className="pointer-events-none absolute top-[19%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform md:top-[21%] md:max-w-[780px]"
               >
-                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f4d07a]">
+                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f4d07a] md:text-[12px]">
                   Crafted To Last
                 </p>
                 <h2
-                  className="font-editorial text-[clamp(2rem,7.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.025em] text-[#fffaf0]"
+                  className="font-editorial text-[clamp(2rem,7.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.025em] text-[#fffaf0] md:text-[clamp(2.9rem,4.8vw,4.5rem)]"
                   style={{ textShadow: '0 4px 20px rgba(4, 34, 18, 0.55)' }}
                 >
                   Bronze, Steel, Ceramic
@@ -800,11 +569,11 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </div>
             </div>
 
-            {/* Middle peeking stacked transition card (warm terracotta-marigold matching Osmo orange card) */}
+            {/* Middle peeking stacked transition card (warm terracotta-marigold matching Osmo) */}
             <div
-              ref={mobileStackAccentRef}
+              ref={stackAccentRef}
               aria-hidden="true"
-              className="md:hidden pointer-events-none absolute inset-0 z-[14] will-change-transform shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+              className="pointer-events-none absolute inset-0 z-[14] will-change-transform shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
               style={{
                 opacity: 0,
                 background: 'linear-gradient(180deg, #d86228 0%, #c4511d 100%)',
@@ -812,33 +581,27 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             />
 
             {/* ============================================================== */}
-            {/* MOBILE-ONLY FRAME 2 (<768px): 9:16 4K Amalfi Coastal Kitchen   */}
-            {/* Polka-dot stove levitates directly from Frame 1 onto the warm  */}
-            {/* wooden counter, followed by live flame, steam & window text!   */}
+            {/* FRAME 2: AMALFI OPEN-WINDOW KITCHEN (BOTH MOBILE & DESKTOP)    */}
+            {/* Stove drops in from top -> lands -> utensils reveal cleanly -> */}
+            {/* Great Vibes yellow + orange contour headline types in!         */}
             {/* ============================================================== */}
             <div
-              ref={mobileF2WrapRef}
-              className="md:hidden absolute inset-0 z-[15] overflow-hidden will-change-transform shadow-[0_26px_70px_rgba(0,0,0,0.4)] bg-[#2b1f16]"
+              ref={f2WrapRef}
+              className="absolute inset-0 z-[15] overflow-hidden will-change-transform shadow-[0_26px_70px_rgba(0,0,0,0.4)] bg-[#2b1f16]"
             >
-              {/* Locked 9:16 4K Amalfi coastal stone-arch kitchen (window ALWAYS open, zero blur!) */}
-              <div className="absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
-                {/* Base empty sunlit counter with open Amalfi Coast window */}
+              {/* Mobile Frame 2 (9:16 locked Amalfi plates) */}
+              <div className="md:hidden absolute left-1/2 top-1/2 aspect-[9/16] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                 <img
-                  ref={mobileF2EmptyRef}
                   src="/images/mobile-f2-amalfi-empty-4k.jpg"
                   alt="Empty rustic wooden kitchen counter with open arched stone window overlooking the Amalfi Coast"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                 />
-
-                {/* Full scene with all utensils flanking the stove reveals cleanly as the stove lands */}
                 <img
                   ref={mobileF2FullRef}
                   src="/images/mobile-f2-amalfi-4k.jpg"
                   alt="Rustic stone-arch kitchen overlooking the Amalfi Coast with black-and-yellow polka-dot gas stove, steaming red Dutch oven, sage green skillet, kettle, toaster oven, blender, and utensils"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-opacity"
                 />
-
-                {/* Growing landing shadow on the wooden counter underneath the descending stove */}
                 <div
                   ref={mobileF2StoveShadowRef}
                   aria-hidden="true"
@@ -848,11 +611,10 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     top: '77.5%',
                     width: '48%',
                     height: '4.2%',
-                    background: 'radial-gradient(ellipse at center, rgba(20,12,6,0.72) 0%, rgba(20,12,6,0) 75%)',
+                    background:
+                      'radial-gradient(ellipse at center, rgba(20,12,6,0.72) 0%, rgba(20,12,6,0) 75%)',
                   }}
                 />
-
-                {/* Animated polka-dot stove descending from TOP -> mid-frame -> lands squarely on counter! */}
                 <div
                   ref={mobileF2FloatingStoveRef}
                   aria-hidden="true"
@@ -877,13 +639,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     }}
                   />
                 </div>
-
-                {/* Pulsing electric-blue flame glow locked beneath the red Dutch oven pot */}
-                <div
-                  ref={mobileF2FlameRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                >
+                <div ref={mobileF2FlameRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
                   <div
                     className="flame-glow-pulse absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
                     style={{
@@ -896,13 +652,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     }}
                   />
                 </div>
-
-                {/* Soft continuous steam wisps rising from the crimson red Dutch oven pot toward the open arched window */}
-                <div
-                  ref={mobileF2SteamRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                >
+                <div ref={mobileF2SteamRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
                   {[
                     { left: '36%', top: '57%', delay: '0s', w: '16%', h: '14%' },
                     { left: '41%', top: '53%', delay: '1.35s', w: '14%', h: '13%' },
@@ -923,119 +673,79 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     />
                   ))}
                 </div>
-
-                {/* Flowing calligraphy typewriter headline in yellow (#EFEE32) with orange (#EA580C) contour */}
-                <div
-                  ref={mobileF2HeadlineRef}
-                  style={{ opacity: 0 }}
-                  className="pointer-events-none absolute top-[43%] left-1/2 z-10 w-[64%] -translate-x-1/2 -translate-y-1/2 text-center"
-                >
-                  <h2
-                    className="text-[clamp(1.95rem,7.6vw,2.7rem)] leading-[1.14] font-normal tracking-[0.005em] text-[#EFEE32]"
-                    style={{
-                      fontFamily: 'var(--font-script)',
-                      WebkitTextStroke: '3.5px #EA580C',
-                      paintOrder: 'stroke fill',
-                      textShadow:
-                        '0 3px 14px rgba(22, 18, 12, 0.42), 0 1px 4px rgba(234, 88, 12, 0.32)',
-                    }}
-                  >
-                    {[0, 1].map((lineIdx) => (
-                      <span key={lineIdx} className="block whitespace-nowrap">
-                        {FRAME2_HEADLINE_WORDS.map((word, idx) => {
-                          if (word.line !== lineIdx) return null
-                          const isLastWord = idx === FRAME2_HEADLINE_WORDS.length - 1
-                          return (
-                            <span
-                              key={`${word.text}-${idx}`}
-                              ref={(el) => {
-                                mobileF2HeadlineWordRefs.current[idx] = el
-                              }}
-                              className="inline-block mr-[0.2em] px-[2px] last:mr-0 will-change-[opacity,transform,filter]"
-                            >
-                              {word.text}
-                              {isLastWord && (
-                                <span
-                                  ref={mobileF2CursorRef}
-                                  aria-hidden="true"
-                                  className="ml-[4px] inline-block h-[0.72em] w-[3px] align-middle rounded-[1px] border border-[#EA580C]/70 bg-[#EFEE32] animate-pulse"
-                                />
-                              )}
-                            </span>
-                          )
-                        })}
-                      </span>
-                    ))}
-                  </h2>
-                </div>
               </div>
-            </div>
 
-            {/* ============================================================== */}
-            {/* FRAME 2 (DESKTOP >=768px — completely untouched!)              */}
-            {/* Clean pixel-locked stove-only base + PURE TRANSPARENT          */}
-            {/* difference-keyed Left & Right appliance swoops (ZERO boxes!)   */}
-            {/* ============================================================== */}
-            <div ref={frame2WrapRef} className="hidden md:block absolute inset-0 will-change-transform">
-              {/* Responsive 16:9 canvas keeps every pixel locked & uncropped on mobile */}
-              <div className="hero-stage-canvas overflow-hidden">
-                {/* Clean base plate: open cabinets, sunlit wall, real marble + center stove, cooker & copper pan (full handle!) */}
+              {/* Desktop Frame 2 (16:9 widescreen locked Amalfi plates) */}
+              <div className="hidden md:block absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                 <img
-                  ref={frame2BaseRef}
-                  src="/images/hero-4-stove-only.jpg"
-                  alt=""
-                  className="h-full w-full object-cover"
+                  src="/images/desktop-f2-amalfi-empty.jpg"
+                  alt="Empty rustic wooden kitchen counter with open arched stone window overlooking the Amalfi Coast"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                 />
-
-                {/* LEFT APPLIANCES (pure transparent cutout — zero boxes, zero halos!): Kettle, Mixer Grinder + Jars & Brass Lantern */}
+                <img
+                  ref={deskF2FullRef}
+                  src="/images/desktop-f2-amalfi-full.jpg"
+                  alt="Rustic stone-arch kitchen overlooking the Amalfi Coast with black-and-yellow polka-dot gas stove, steaming red Dutch oven, sage green skillet, kettle, toaster oven, blender, and utensils"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-opacity"
+                />
                 <div
-                  ref={frame2LeftWingRef}
+                  ref={deskF2StoveShadowRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 will-change-transform"
+                  className="pointer-events-none absolute -translate-x-1/2 rounded-full blur-2xl will-change-transform"
                   style={{
-                    filter: 'drop-shadow(0 12px 18px rgba(22, 33, 62, 0.14))',
+                    left: '50.8%',
+                    top: '90.5%',
+                    width: '40%',
+                    height: '6.5%',
+                    background:
+                      'radial-gradient(ellipse at center, rgba(20,12,6,0.72) 0%, rgba(20,12,6,0) 76%)',
+                  }}
+                />
+                <div
+                  ref={deskF2FloatingStoveRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-[8] overflow-hidden rounded-[6px] will-change-transform"
+                  style={{
+                    left: '31.75%',
+                    top: '71.1%',
+                    width: '38.25%',
+                    height: '21.8%',
+                    boxShadow: '0 26px 46px rgba(18, 10, 4, 0.56)',
                   }}
                 >
                   <img
-                    src="/images/layer-left-appliances.png"
+                    src="/images/desktop-f2-amalfi-full.jpg"
                     alt=""
-                    className="h-full w-full object-cover"
+                    className="pointer-events-none absolute max-w-none"
+                    style={{
+                      width: '261.44%',
+                      height: '458.72%',
+                      left: '-83.01%',
+                      top: '-326.15%',
+                    }}
                   />
                 </div>
-
-                {/* RIGHT APPLIANCES (pure transparent cutout — zero boxes, zero halos!): Sandwich Maker, Toaster, Cutlery & Canisters */}
-                <div
-                  ref={frame2RightWingRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 will-change-transform"
-                  style={{
-                    filter: 'drop-shadow(0 12px 18px rgba(22, 33, 62, 0.14))',
-                  }}
-                >
-                  <img
-                    src="/images/layer-right-appliances.png"
-                    alt=""
-                    className="h-full w-full object-cover"
+                <div ref={deskF2FlameRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+                  <div
+                    className="flame-glow-pulse absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
+                    style={{
+                      left: '41.2%',
+                      top: '73.5%',
+                      width: '10%',
+                      height: '8%',
+                      background:
+                        'radial-gradient(ellipse at center, rgba(56,189,248,0.68) 0%, rgba(14,165,233,0.18) 60%, rgba(56,189,248,0) 85%)',
+                    }}
                   />
                 </div>
-
-                {/* Final full-resolution seamless lock once both swoops land (restores full natural shadows!) */}
-                <img
-                  ref={frame2FullLockRef}
-                  src="/images/hero-4-full-spread.jpg"
-                  alt="Abundant colorful luxury kitchen counter fully styled with kettle, sandwich maker, mixer grinder, pressure cooker, cutlery, and gas stove"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-                />
-
-                {/* Subtle continuous steam wisps above stove & copper pan */}
-                <div ref={frame2SteamRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <div ref={deskF2SteamRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
                   {[
-                    { left: '41%', top: '34%', delay: '0s', w: '6%', h: '18%' },
-                    { left: '57%', top: '36%', delay: '1.3s', w: '7%', h: '20%' },
-                    { left: '49%', top: '33%', delay: '2.4s', w: '5%', h: '16%' },
+                    { left: '38.5%', top: '48%', delay: '0s', w: '9%', h: '18%' },
+                    { left: '42%', top: '43%', delay: '1.35s', w: '8%', h: '16%' },
+                    { left: '36.5%', top: '52%', delay: '2.5s', w: '7%', h: '15%' },
                   ].map((w, i) => (
                     <span
-                      key={i}
+                      key={`df2-steam-${i}`}
                       style={{
                         left: w.left,
                         top: w.top,
@@ -1043,120 +753,57 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                         height: w.h,
                         animationDelay: w.delay,
                         background:
-                          'radial-gradient(ellipse at center, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 70%)',
+                          'radial-gradient(ellipse at center, rgba(255,252,244,0.52) 0%, rgba(255,252,244,0) 72%)',
                       }}
                       className="steam-wisp absolute rounded-full blur-xl"
                     />
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* ============================================================== */}
-            {/* FRAME 3 (DESKTOP >=768px only — removed on mobile):            */}
-            {/* Same camera dolly zoom-out → Wide open cabinets                */}
-            {/*          with the 3 recipe sticky notes stuck to the doors!    */}
-            {/* ============================================================== */}
-            <div ref={frame3WrapRef} className="hidden md:block absolute inset-0 will-change-transform">
-              <div className="hero-stage-canvas">
-                <img
-                  src="/images/hero-3-cabinets-open.jpg"
-                  alt="Kitchen cabinets swung open revealing colorful kettle, sandwich maker, mixer grinder, toaster, pressure cooker, and brass cutlery"
-                  className="h-full w-full object-cover"
-                />
-
-                {/* Recipe sticky notes taped directly onto the open cream cabinet doors */}
-                <div
-                  ref={doorNotesRef}
-                  aria-label="Recipe notes stuck to cabinet doors"
-                  className="pointer-events-none absolute inset-0"
+              {/* Shared Great Vibes yellow (#EFEE32) + orange (#EA580C) contour headline inside open arched window */}
+              <div
+                ref={f2HeadlineRef}
+                style={{ opacity: 0 }}
+                className="pointer-events-none absolute top-[43%] left-1/2 z-10 w-[64%] -translate-x-1/2 -translate-y-1/2 text-center md:top-[38%] md:w-[52%] md:max-w-[720px]"
+              >
+                <h2
+                  className="text-[clamp(1.95rem,7.6vw,2.7rem)] leading-[1.14] font-normal tracking-[0.005em] text-[#EFEE32] md:text-[clamp(2.9rem,4.7vw,4.6rem)]"
+                  style={{
+                    fontFamily: 'var(--font-script)',
+                    WebkitTextStroke: '3.5px #EA580C',
+                    paintOrder: 'stroke fill',
+                    textShadow:
+                      '0 3px 14px rgba(22, 18, 12, 0.42), 0 1px 4px rgba(234, 88, 12, 0.32)',
+                  }}
                 >
-                  {[
-                    {
-                      note: RECIPE_NOTES[0],
-                      left: '10.6%',
-                      top: '21.5%',
-                      perspectiveTransform: 'perspective(540px) rotateY(32deg) rotateZ(-2.5deg)',
-                      tapeRotate: '-6deg',
-                    },
-                    {
-                      note: RECIPE_NOTES[1],
-                      left: '10.6%',
-                      top: '53.5%',
-                      perspectiveTransform: 'perspective(540px) rotateY(32deg) rotateZ(2deg)',
-                      tapeRotate: '5deg',
-                    },
-                    {
-                      note: RECIPE_NOTES[2],
-                      left: '89.2%',
-                      top: '45%',
-                      perspectiveTransform: 'perspective(540px) rotateY(-32deg) rotateZ(-2deg)',
-                      tapeRotate: '-4deg',
-                    },
-                  ].map(({ note, left, top, perspectiveTransform, tapeRotate }) => {
-                    const isAdded = addedTicket === note.number
-                    return (
-                      <div
-                        key={`door-${note.number}`}
-                        style={{ left, top }}
-                        className="absolute w-[6.9%] min-w-[30px] max-w-[104px] -translate-x-1/2 -translate-y-1/2"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleTicketClick(note)}
-                          style={
-                            {
-                              '--note-transform': perspectiveTransform,
-                            } as React.CSSProperties
-                          }
-                          aria-label={`Add ${note.title} recipe pair (${note.priceLabel})`}
-                          className="recipe-ticket door-sticky-note group relative block w-full cursor-pointer px-[7%] pt-[12%] pb-[13%] text-left shadow-[0_6px_14px_rgba(22,33,62,0.22)] hover:z-40 focus-visible:z-40 focus-visible:outline-none"
-                        >
-                          {/* Translucent masking tape strip holding note to cabinet door */}
+                  {[0, 1].map((lineIdx) => (
+                    <span key={lineIdx} className="block whitespace-nowrap">
+                      {FRAME2_HEADLINE_WORDS.map((word, idx) => {
+                        if (word.line !== lineIdx) return null
+                        const isLastWord = idx === FRAME2_HEADLINE_WORDS.length - 1
+                        return (
                           <span
-                            aria-hidden="true"
-                            style={{ transform: `translateX(-50%) rotate(${tapeRotate})` }}
-                            className="pointer-events-none absolute -top-[4px] left-1/2 h-[6px] w-[48%] rounded-[1px] bg-[#efe1bb]/85 shadow-[0_1px_2px_rgba(22,33,62,0.16)] md:-top-[6px] md:h-[10px]"
-                          />
-
-                          {/* Compact mini-note look on narrow phones, full readable recipe card on md+ */}
-                          <div className="space-y-1 md:hidden">
-                            <span className="block h-[2px] w-full rounded bg-[#c54b35]/65" />
-                            <span className="block h-[2px] w-[85%] rounded bg-[#1d2d4e]/55" />
-                            <span className="block h-[2px] w-[65%] rounded bg-[#1d2d4e]/40" />
-                            <span className="block h-[2px] w-[75%] rounded bg-[#8b3e1b]/60" />
-                          </div>
-
-                          <div className="hidden md:block">
-                            <div className="flex items-center justify-between border-b border-dashed border-[#16213e]/18 pb-0.5 text-[7px] font-bold tracking-[0.03em] lg:text-[8px]">
-                              <span className="text-[#4a5a78]">No.</span>
-                              <span className="text-[#c54b35]">{note.number}</span>
-                            </div>
-
-                            <p className="font-hand mt-1 text-[11.5px] leading-[1.02] font-bold text-[#1d2d4e] lg:text-[13.5px]">
-                              {note.title}
-                            </p>
-
-                            <div className="mt-1 space-y-0.5 font-hand text-[9px] leading-[1.05] text-[#354668] lg:text-[10.5px]">
-                              {note.lines.map((line) => (
-                                <p key={line}>{line}</p>
-                              ))}
-                            </div>
-
-                            <div className="mt-1.5 flex items-center justify-between border-t border-dashed border-[#16213e]/16 pt-1 text-[7.5px] lg:text-[8.5px]">
-                              <span className="font-bold text-[#16213e] group-hover:text-[#8b3e1b]">
-                                {isAdded ? 'Added ✓' : 'Add pair'}
-                              </span>
-                              <span className="font-semibold text-[#4a5a78]">
-                                {note.priceLabel}
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      </div>
-                    )
-                  })}
-                </div>
+                            key={`${word.text}-${idx}`}
+                            ref={(el) => {
+                              f2HeadlineWordRefs.current[idx] = el
+                            }}
+                            className="inline-block mr-[0.2em] px-[2px] last:mr-0 will-change-[opacity,transform,filter]"
+                          >
+                            {word.text}
+                            {isLastWord && (
+                              <span
+                                ref={f2CursorRef}
+                                aria-hidden="true"
+                                className="ml-[4px] inline-block h-[0.72em] w-[3px] align-middle rounded-[1px] border border-[#EA580C]/70 bg-[#EFEE32] animate-pulse"
+                              />
+                            )}
+                          </span>
+                        )
+                      })}
+                    </span>
+                  ))}
+                </h2>
               </div>
             </div>
           </div>
@@ -1167,84 +814,22 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             className="pointer-events-none absolute inset-0 z-10"
             style={{
               background:
-                'linear-gradient(180deg, rgba(210,223,239,0.22) 0%, rgba(210,223,239,0.0) 45%, rgba(210,223,239,0.28) 100%)',
+                'linear-gradient(180deg, rgba(210,223,239,0.18) 0%, rgba(210,223,239,0.0) 45%, rgba(210,223,239,0.22) 100%)',
             }}
           />
 
           {/* ================================================================ */}
-          {/* Pinned Recipe Sticky Notes Rail — DEAD-CENTER between cabinets!  */}
-          {/* Arrives straight down from TOP at the exact same scroll beat     */}
-          {/* as the right-side appliances!                                    */}
-          {/* ================================================================ */}
-          <div
-            ref={ticketsRailRef}
-            aria-label="Pinned recipe sticky notes"
-            className="hidden md:block absolute top-[82px] left-1/2 -translate-x-1/2 z-30 will-change-transform"
-          >
-            <div className="mx-auto h-[6px] w-[280px] rounded-full bg-gradient-to-b from-[#f0f3f7] via-[#cbd2dc] to-[#98a2b3] shadow-[0_3px_8px_rgba(22,33,62,0.18)] sm:w-[378px]" />
-
-            <div className="flex items-start justify-center gap-2 px-2 -mt-[1px] sm:gap-3.5">
-              {RECIPE_NOTES.map((note, idx) => {
-                const isAdded = addedTicket === note.number
-                return (
-                  <button
-                    key={note.number}
-                    type="button"
-                    onClick={() => handleTicketClick(note)}
-                    style={{
-                      transform: `rotate(${note.rotation})`,
-                      animationDelay: `${idx * 0.65}s`,
-                    }}
-                    className={[
-                      'recipe-ticket ticket-sway group w-[96px] sm:w-[112px] cursor-pointer px-2 pt-2 pb-2.5 text-left transition-transform duration-200 hover:-translate-y-1 hover:z-10 sm:px-2.5 sm:pt-2.5 sm:pb-3',
-                      idx === 2 ? 'hidden sm:block' : 'block',
-                    ].join(' ')}
-                  >
-                    <div className="flex items-center justify-between border-b border-dashed border-[#16213e]/18 pb-1 text-[9px] font-bold tracking-[0.04em]">
-                      <span className="text-[#4a5a78]">Recipe</span>
-                      <span className="text-[#c54b35]">{note.number}</span>
-                    </div>
-
-                    <p className="font-hand mt-1.5 text-[15.5px] sm:text-[17px] leading-[1.06] font-bold text-[#1d2d4e]">
-                      {note.title}
-                    </p>
-
-                    <div className="mt-1.5 space-y-0.5 font-hand text-[12px] sm:text-[13px] leading-tight text-[#354668]">
-                      {note.lines.map((line) => (
-                        <p key={line}>{line}</p>
-                      ))}
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-dashed border-[#16213e]/16 pt-1.5">
-                      <span className="whitespace-nowrap text-[8.5px] font-bold text-[#16213e] group-hover:text-[#8b3e1b] sm:text-[9.5px]">
-                        {isAdded ? 'Added ✓' : 'Add pair'}
-                      </span>
-                      <span className="whitespace-nowrap text-[8.5px] font-semibold text-[#4a5a78] sm:text-[9px]">
-                        {note.priceLabel}
-                      </span>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* ================================================================ */}
-          {/* FRAME 1 Copy Overlay                                             */}
-          {/* - Mobile: Black glass "75+ Years" quantifier above stove,        */}
-          {/*   "Before everything, the flame." glides up beneath stove,       */}
-          {/*   description box hidden, scroll hint kept.                      */}
-          {/* - Desktop: Original centered headline & caption (untouched).     */}
+          {/* SHARED FRAME 1 COPY OVERLAY (BOTH MOBILE & DESKTOP)              */}
           {/* ================================================================ */}
           <div
             ref={frame1CopyRef}
-            className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-[1380px] flex-col justify-end px-5 pt-10 pb-[84px] sm:px-8 md:pt-24 md:pb-14 will-change-transform"
+            className="pointer-events-none absolute inset-0 z-20 will-change-transform"
           >
-            {/* Mobile-only "Before everything, the flame." in LA POSTAL condensed font: exact #EFEE32 yellow fill with red contour */}
+            {/* "BEFORE EVERYTHING," (larger) + gap + "THE FLAME." (smaller slanted) */}
             <div
-              ref={mobileFrame1HeadlineRef}
+              ref={frame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[15.5%] left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-1 text-center"
+              className="absolute top-[15.5%] left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-1 text-center md:top-[42%] md:left-[26%] md:max-w-[580px] md:px-4"
             >
               <h1
                 className="leading-[0.98] font-bold uppercase tracking-[0.015em] text-[#EFEE32]"
@@ -1261,8 +846,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     className={[
                       'block whitespace-nowrap',
                       lineIdx === 0
-                        ? 'text-[clamp(2.75rem,11.8vw,4.05rem)]'
-                        : 'mt-3.5 text-[clamp(1.75rem,7.2vw,2.45rem)]',
+                        ? 'text-[clamp(2.75rem,11.8vw,4.05rem)] md:text-[clamp(3.3rem,5.4vw,5.4rem)]'
+                        : 'mt-3.5 text-[clamp(1.75rem,7.2vw,2.45rem)] md:mt-4 md:text-[clamp(2.1rem,3.3vw,3.35rem)]',
                     ].join(' ')}
                   >
                     {FRAME1_BLOCKOUT_WORDS.map((word, idx) => {
@@ -1278,7 +863,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                         >
                           <span
                             ref={(el) => {
-                              mobileBlockWordTextRefs.current[idx] = el
+                              blockWordTextRefs.current[idx] = el
                             }}
                             style={{ opacity: 0 }}
                             className={['block', word.italic ? '-skew-x-[10deg]' : ''].join(' ')}
@@ -1288,7 +873,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                           <span
                             aria-hidden="true"
                             ref={(el) => {
-                              mobileBlockWordCurtainRefs.current[idx] = el
+                              blockWordCurtainRefs.current[idx] = el
                             }}
                             style={{
                               backgroundColor: '#C81E1E',
@@ -1305,141 +890,36 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </h1>
             </div>
 
-            {/* Mobile-only compact transparent frosted glass numeric quantifier with marigold (#E8A731) contour border */}
+            {/* Compact transparent frosted glass numeric quantifier with marigold (#E8A731) contour border */}
             <div
-              ref={mobileQuantifierRef}
+              ref={quantifierRef}
               style={{ opacity: 0 }}
-              className="md:hidden absolute top-[34.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+              className="absolute top-[34.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform md:top-[64%] md:left-[26%]"
             >
               <div
-                className="flex flex-col items-center justify-center rounded-[14px] border-[1.5px] border-[#E8A731] bg-white/25 px-4 py-1.5 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_6px_22px_rgba(14,32,52,0.12)]"
+                className="flex flex-col items-center justify-center rounded-[14px] border-[1.5px] border-[#E8A731] bg-white/25 px-4 py-1.5 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_6px_22px_rgba(14,32,52,0.12)] md:rounded-[18px] md:px-6 md:py-2.5"
                 style={{ fontFamily: 'var(--font-quantifier)' }}
               >
-                <span className="tabular-nums text-[1.45rem] font-semibold leading-none tracking-[-0.02em] text-[#111111]">
+                <span className="tabular-nums text-[1.45rem] font-semibold leading-none tracking-[-0.02em] text-[#111111] md:text-[2.1rem]">
                   {legacyYears}+
                 </span>
-                <span className="mt-0.5 whitespace-nowrap text-[0.68rem] font-medium leading-tight tracking-[0.01em] text-[#1a1a1a]/92">
+                <span className="mt-0.5 whitespace-nowrap text-[0.68rem] font-medium leading-tight tracking-[0.01em] text-[#1a1a1a]/92 md:mt-1 md:text-[0.86rem]">
                   Years of Service and Legacy
                 </span>
               </div>
             </div>
-
-            {/* Desktop-only original headline (completely untouched) */}
-            <div className="hidden md:block absolute top-[44%] left-1/2 w-full max-w-[1280px] -translate-x-1/2 -translate-y-1/2 px-8 text-center">
-              <h1
-                className="font-editorial text-[clamp(2.25rem,4.3vw,4.35rem)] leading-[0.98] font-black tracking-[-0.03em] text-[#8b3e1b]"
-                style={{ textShadow: '0 6px 24px rgba(226, 235, 247, 0.92)' }}
-              >
-                Before everything,{' '}
-                <span className="italic whitespace-nowrap">the flame.</span>
-              </h1>
-            </div>
-
-            {/* Stovetop description box: hidden on mobile, kept on desktop */}
-            <div className="hidden md:flex mx-0 flex-col items-end self-end text-right max-w-xs">
-              <p className="rounded-xl bg-[#e6eef8]/84 px-3.5 py-2 text-[13.5px] font-medium leading-snug text-[#16213e] backdrop-blur-sm">
-                Three forged brass burners meet toughened obsidian glass—instant heat, crisp control.
-              </p>
-            </div>
           </div>
 
-          {/* Mobile-only Frame 2 typewriter line retired in favor of new Frame 2 butter-yellow scene */}
-          <div
-            ref={mobileFrame2WordsWrapRef}
-            style={{ opacity: 0, display: 'none' }}
-            aria-hidden="true"
-            className="pointer-events-none hidden"
-          >
-            <p
-              className="font-editorial text-[clamp(1.38rem,5.4vw,1.75rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[#8b3e1b]"
-              style={{ textShadow: '0 4px 18px rgba(226, 235, 247, 0.92)' }}
-            >
-              {FRAME2_TYPEWRITER_WORDS.map((word, idx) => (
-                <span
-                  key={`${word}-${idx}`}
-                  ref={(el) => {
-                    mobileFrame2WordRefs.current[idx] = el
-                  }}
-                  className="inline-block mr-[0.26em] last:mr-0 will-change-[opacity,transform,filter]"
-                >
-                  {word}
-                </span>
-              ))}
-            </p>
-          </div>
-
-          {/* Frame 1 gentle scroll prompt */}
+          {/* Gentle scroll prompt */}
           <div
             ref={frame1HintRef}
-            className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex whitespace-nowrap items-center gap-2 rounded-full border border-[#16213e]/12 bg-[#edf3fb]/88 px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.11em] text-[#16213e] backdrop-blur-md shadow-sm md:bottom-6 md:px-3.5 md:text-[11px]"
+            className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex whitespace-nowrap items-center gap-2 rounded-full border border-[#16213e]/12 bg-[#edf3fb]/88 px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.11em] text-[#16213e] backdrop-blur-md shadow-sm md:bottom-6 md:px-4 md:text-[11px]"
           >
             <span>Scroll to build</span>
             <ArrowDown className="h-3.5 w-3.5 shrink-0 animate-bounce text-[#8b3e1b]" />
           </div>
 
-          {/* Mobile-only Osmo 12-slat horizontal shutter transition (Frame 1 -> Frame 2) */}
-          <div
-            ref={mobileShutterWrapRef}
-            aria-hidden="true"
-            className="pointer-events-none md:hidden absolute inset-0 z-[26] flex flex-col overflow-hidden"
-          >
-            {Array.from({ length: SHUTTER_SLAT_COUNT }).map((_, i) => (
-              <div
-                key={`shutter-${i}`}
-                ref={(el) => {
-                  mobileShutterSlatRefs.current[i] = el
-                }}
-                className="flex-1 will-change-transform"
-                style={{
-                  backgroundColor: '#c4bdb0',
-                  boxShadow: 'inset 0 -1px 0 rgba(70, 62, 48, 0.14)',
-                  transform: 'scaleY(0)',
-                  transformOrigin: 'bottom center',
-                }}
-              />
-            ))}
-          </div>
-
-          {/* ================================================================ */}
-          {/* FRAME 3 Copy Overlay (DESKTOP >=768px only — removed on mobile)  */}
-          {/* ================================================================ */}
-          <div className="hidden md:flex pointer-events-none absolute inset-0 z-20 mx-auto max-w-[1380px] flex-col justify-end px-8 pt-22 pb-12">
-            <div
-              ref={frame3CopyRef}
-              className="flex justify-center text-center will-change-transform md:mb-auto md:mt-auto md:pt-32"
-            >
-              <h1
-                className="font-editorial max-w-4xl text-[clamp(2.25rem,7.2vw,5.8rem)] leading-[0.94] font-black tracking-[-0.03em] text-[#8b3e1b]"
-                style={{
-                  textShadow:
-                    '0 6px 28px rgba(238, 244, 252, 0.96), 0 0 18px rgba(238, 244, 252, 0.85)',
-                }}
-              >
-                Gaslight your
-                <br />
-                <span className="italic">indecisions</span> away.
-              </h1>
-            </div>
-
-            <div
-              ref={frame3SubRef}
-              className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left will-change-transform"
-            >
-              <p className="max-w-sm rounded-xl bg-[#e6eef8]/88 px-3.5 py-2 text-[12.5px] font-medium text-[#16213e] backdrop-blur-sm md:text-[13px]">
-                Kettle, sandwich maker, mixer grinder, toaster, cooker &amp; gold cutlery—ready to show off.
-              </p>
-              <button
-                type="button"
-                onClick={onShopClick}
-                className="btn-butter pointer-events-auto inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-bold"
-              >
-                <span>Shop all six</span>
-                <ArrowDown className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Right-side clickable vertical 3-step stack indicator (desktop only so mobile frame stays clean) */}
+          {/* Right-side clickable vertical 3-step stack indicator (desktop) */}
           <div
             aria-label="Interactive storyboard steps"
             className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3"
@@ -1481,7 +961,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           >
             <div
               ref={scrollProgressRef}
-              className="h-full origin-left bg-[#8b3e1b]/85"
+              className="h-full origin-left bg-[#C81E1E]/85"
               style={{ transform: 'scaleX(0)' }}
             />
           </div>
