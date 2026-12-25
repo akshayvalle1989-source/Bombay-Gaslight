@@ -508,10 +508,10 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   'radial-gradient(ellipse 85% 58% at 50% 6%, rgba(235, 190, 92, 0.24) 0%, rgba(16, 66, 40, 0.96) 52%, #082315 100%)',
               }}
             >
-              {/* Soft overhead golden spotlight cone */}
+              {/* Soft overhead golden spotlight cone (mobile only — raw original lighting on desktop) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[58%] z-[1]"
+                className="md:hidden pointer-events-none absolute inset-x-0 top-0 h-[58%] z-[1]"
                 style={{
                   background:
                     'conic-gradient(from 180deg at 50% -10%, transparent 152deg, rgba(244, 204, 112, 0.18) 174deg, rgba(255, 224, 148, 0.28) 180deg, rgba(244, 204, 112, 0.18) 186deg, transparent 208deg)',
@@ -536,9 +536,12 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
               </div>
 
-              {/* Desktop Frame 3: native 16:9 widescreen orbiting bronze cookware with raw realistic lighting (matching mobile) */}
-              <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden bg-[#0a3623]">
-                <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+              {/* Desktop Frame 3: 100% exact raw 16:9 video — zero filter, zero zoom, zero scrim overlay! */}
+              <div className="hidden md:flex pointer-events-none absolute inset-[14px] items-center justify-center overflow-hidden bg-[#0c3f2a]">
+                <div
+                  className="relative aspect-[16/9] max-h-full max-w-full"
+                  style={{ width: 'min(100%, calc((100svh - 48px) * 1.7778))' }}
+                >
                   <video
                     ref={deskF3VideoRef}
                     src="/images/desktop-f3-bronze-16x9.mp4"
@@ -548,7 +551,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     playsInline
                     preload="auto"
                     aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with live rippling emerald water reflections and rising steam"
-                    className="h-full w-full object-cover object-bottom"
+                    className="h-full w-full object-contain object-center"
                   />
                   {/* Live feathered patch heals bottom-right Gemini sparkle cleanly in 16:9 coordinates */}
                   <VideoWatermarkHeal
@@ -563,16 +566,6 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     srcHRatio={0.096}
                   />
                 </div>
-
-                {/* Soft top emerald scrim keeps "CRAFTED TO LAST" crisp over the bright overhead spotlight */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[36%]"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(6, 30, 19, 0.56) 0%, rgba(6, 30, 19, 0.18) 55%, rgba(6, 30, 19, 0) 100%)',
-                  }}
-                />
               </div>
 
               {/* Shared Frame 3 headline centered cleanly above the cookware */}
@@ -849,16 +842,6 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </div>
             </div>
           </div>
-
-          {/* Gentle readability scrim so bright studio photos stay vibrant */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(210,223,239,0.18) 0%, rgba(210,223,239,0.0) 45%, rgba(210,223,239,0.22) 100%)',
-            }}
-          />
 
           {/* ================================================================ */}
           {/* SHARED FRAME 1 COPY OVERLAY (BOTH MOBILE & DESKTOP)              */}
