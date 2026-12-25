@@ -536,12 +536,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
               </div>
 
-              {/* Desktop Frame 3: 100% exact raw 16:9 video — zero filter, zero zoom, zero scrim overlay! */}
-              <div className="hidden md:flex pointer-events-none absolute inset-[14px] items-center justify-center overflow-hidden bg-[#0c3f2a]">
-                <div
-                  className="relative aspect-[16/9] max-h-full max-w-full"
-                  style={{ width: 'min(100%, calc((100svh - 48px) * 1.7778))' }}
-                >
+              {/* Desktop Frame 3: seamless full-bleed raw 16:9 video — zero box edges, zero filter, zero haze! */}
+              <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                   <video
                     ref={deskF3VideoRef}
                     src="/images/desktop-f3-bronze-16x9.mp4"
@@ -551,19 +548,19 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     playsInline
                     preload="auto"
                     aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with live rippling emerald water reflections and rising steam"
-                    className="h-full w-full object-contain object-center"
+                    className="h-full w-full object-cover object-center"
                   />
-                  {/* Live feathered patch heals bottom-right Gemini sparkle cleanly in 16:9 coordinates */}
+                  {/* Samples pure matching emerald water right below the sparkle (never dark slate!) */}
                   <VideoWatermarkHeal
                     videoRef={deskF3VideoRef}
                     patchLeft="91.6%"
                     patchTop="84.8%"
                     patchWidth="5.8%"
                     patchHeight="9.6%"
-                    srcXRatio={0.80}
-                    srcYRatio={0.80}
+                    srcXRatio={0.86}
+                    srcYRatio={0.91}
                     srcWRatio={0.058}
-                    srcHRatio={0.096}
+                    srcHRatio={0.075}
                   />
                 </div>
               </div>
