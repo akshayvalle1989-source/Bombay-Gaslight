@@ -89,7 +89,7 @@ export function App() {
   const totalCount = cart.reduce((sum, entry) => sum + entry.quantity, 0)
 
   return (
-    <main className="relative min-h-screen w-full bg-[#d2dfef] pt-[42px] pl-0 text-[#16213e] md:pt-0 md:pl-[64px] lg:pl-[68px]">
+    <main className="relative min-h-screen w-full bg-[#d2dfef] pt-[42px] pl-0 text-[#16213e] md:pt-[48px]">
       {showPreloader && <Preloader onComplete={() => setShowPreloader(false)} />}
 
       <Navbar

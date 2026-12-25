@@ -2,14 +2,33 @@ import { useEffect, useRef } from 'react'
 
 interface VideoWatermarkHealProps {
   videoRef: React.RefObject<HTMLVideoElement | null>
+  /** Normalized CSS positioning & video sample overrides (defaults match mobile 9:16 clip) */
+  patchLeft?: string
+  patchTop?: string
+  patchWidth?: string
+  patchHeight?: string
+  srcXRatio?: number
+  srcYRatio?: number
+  srcWRatio?: number
+  srcHRatio?: number
 }
 
 /**
  * Seamlessly heals the small bottom-right Gemini sparkle watermark in
- * mobile-f3-bronze-1080p.mp4 by cloning adjacent live water pixels every frame
- * inside a soft feathered radial canvas patch (zero cropping, full 1080p quality).
+ * bronze cookware videos by cloning adjacent live pixels every frame
+ * inside a soft feathered radial canvas patch (zero cropping, full resolution).
  */
-export function VideoWatermarkHeal({ videoRef }: VideoWatermarkHealProps) {
+export function VideoWatermarkHeal({
+  videoRef,
+  patchLeft = '83.2%',
+  patchTop = '89.2%',
+  patchWidth = '12.5%',
+  patchHeight = '7.2%',
+  srcXRatio = 0.64,
+  srcYRatio = 0.87,
+  srcWRatio = 0.095,
+  srcHRatio = 0.058,
+}: VideoWatermarkHealProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -24,26 +43,22 @@ export function VideoWatermarkHeal({ videoRef }: VideoWatermarkHealProps) {
     canvas.width = patchW
     canvas.height = patchH
 
-    // Normalized source coordinates inside the 9:16 video frame (clean emerald water just to the left/bottom of sparkle)
     const draw = () => {
       const video = videoRef.current
       if (video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
         const vw = video.videoWidth
         const vh = video.videoHeight
 
-        // Clean adjacent green/water region just left of the sparkle (matches across 00:00 -> end)
-        const srcX = vw * 0.64
-        const srcY = vh * 0.87
-        const srcW = vw * 0.095
-        const srcH = vh * 0.058
+        const srcX = vw * srcXRatio
+        const srcY = vh * srcYRatio
+        const srcW = vw * srcWRatio
+        const srcH = vh * srcHRatio
 
         ctx.clearRect(0, 0, patchW, patchH)
         ctx.save()
 
-        // Draw live cloned emerald water pixels
         ctx.drawImage(video, srcX, srcY, srcW, srcH, 0, 0, patchW, patchH)
 
-        // Feathered radial mask so edges blend seamlessly into surrounding emerald water
         ctx.globalCompositeOperation = 'destination-in'
         const grad = ctx.createRadialGradient(
           patchW / 2,
@@ -69,7 +84,7 @@ export function VideoWatermarkHeal({ videoRef }: VideoWatermarkHealProps) {
     return () => {
       cancelAnimationFrame(rafId)
     }
-  }, [videoRef])
+  }, [videoRef, srcXRatio, srcYRatio, srcWRatio, srcHRatio])
 
   return (
     <canvas
@@ -77,10 +92,10 @@ export function VideoWatermarkHeal({ videoRef }: VideoWatermarkHealProps) {
       aria-hidden="true"
       className="pointer-events-none absolute z-[2] -translate-x-1/2 -translate-y-1/2"
       style={{
-        left: '83.2%',
-        top: '89.2%',
-        width: '12.5%',
-        height: '7.2%',
+        left: patchLeft,
+        top: patchTop,
+        width: patchWidth,
+        height: patchHeight,
       }}
     />
   )

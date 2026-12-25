@@ -418,8 +418,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         aria-label="Bombay Gaslight interactive scroll storyboard"
         className="relative h-[440vh] w-full bg-[#d2dfef]"
       >
-        {/* Pinned sticky full-viewport stage */}
-        <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-0 md:h-[100svh] md:min-h-[600px]">
+        {/* Pinned sticky full-viewport stage (sits cleanly beneath the fixed top navbar) */}
+        <div className="studio-backdrop sticky top-[42px] h-[calc(100svh-42px)] min-h-[520px] w-full overflow-hidden md:top-[48px] md:h-[calc(100svh-48px)] md:min-h-[580px]">
           {/* Interactive diagonal wave lines across backdrop on BOTH mobile & desktop */}
           <InteractiveWaveLines alwaysVisible />
 
@@ -535,68 +535,57 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
               </div>
 
-              {/* Desktop Frame 3: razor-sharp 1080p uncropped bronze cookware + full live water ripples */}
-              {/* Ambient blurred edge-to-edge emerald & caustic reflection bleed prevents hard side bars */}
+              {/* Desktop Frame 3: native 16:9 widescreen orbiting bronze cookware + real water ripples */}
               <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden bg-[#0a3623]">
-                <video
-                  src="/images/mobile-f3-bronze-1080p.mp4"
-                  poster="/images/mobile-f3-bronze-4k.jpg"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                  className="absolute inset-0 h-full w-full scale-115 object-cover object-center blur-2xl opacity-90"
-                  style={{
-                    filter: 'blur(36px) saturate(1.2) brightness(0.84)',
-                  }}
-                />
-                {/* Soft subtle vignette so foreground hammered bronze vessels take full center stage */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse 68% 92% at 50% 52%, transparent 32%, rgba(4, 24, 15, 0.52) 100%)',
-                  }}
-                />
-                {/* Sharp uncropped 1080p hero video — shows full spotlight, gleaming vessels & bottom water ripples */}
-                <div
-                  className="absolute left-1/2 top-0 h-full aspect-[9/16] -translate-x-1/2"
-                  style={{
-                    WebkitMaskImage:
-                      'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.65) 6%, black 14%, black 86%, rgba(0,0,0,0.65) 94%, transparent 100%)',
-                    maskImage:
-                      'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.65) 6%, black 14%, black 86%, rgba(0,0,0,0.65) 94%, transparent 100%)',
-                  }}
-                >
+                <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                   <video
                     ref={deskF3VideoRef}
-                    src="/images/mobile-f3-bronze-1080p.mp4"
-                    poster="/images/mobile-f3-bronze-4k.jpg"
+                    src="/images/desktop-f3-bronze-16x9.mp4"
                     autoPlay
                     loop
                     muted
                     playsInline
                     preload="auto"
-                    aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with rippling water reflections and rising steam"
-                    className="h-full w-full object-cover object-center"
+                    aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with live rippling emerald water reflections and rising steam"
+                    className="h-full w-full object-cover object-bottom"
                     style={{
-                      filter: 'contrast(1.16) saturate(1.22) brightness(1.05)',
+                      filter: 'contrast(1.12) saturate(1.16) brightness(1.03)',
                     }}
                   />
-                  <VideoWatermarkHeal videoRef={deskF3VideoRef} />
+                  {/* Live feathered patch heals bottom-right Gemini sparkle cleanly in 16:9 coordinates */}
+                  <VideoWatermarkHeal
+                    videoRef={deskF3VideoRef}
+                    patchLeft="91.6%"
+                    patchTop="84.8%"
+                    patchWidth="5.8%"
+                    patchHeight="9.6%"
+                    srcXRatio={0.80}
+                    srcYRatio={0.80}
+                    srcWRatio={0.058}
+                    srcHRatio={0.096}
+                  />
                 </div>
+
+                {/* Soft top emerald scrim keeps "CRAFTED TO LAST" crisp over the bright overhead spotlight */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[36%]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(6, 30, 19, 0.56) 0%, rgba(6, 30, 19, 0.18) 55%, rgba(6, 30, 19, 0) 100%)',
+                  }}
+                />
               </div>
 
               {/* Shared Frame 3 headline centered cleanly above the cookware */}
               <div
                 ref={f3CopyRef}
                 style={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[19%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform md:top-[21%] md:max-w-[780px]"
+                className="pointer-events-none absolute top-[19%] left-1/2 z-10 w-full max-w-[340px] -translate-x-1/2 -translate-y-1/2 px-5 text-center will-change-transform md:top-[25%] md:max-w-[780px]"
               >
-                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f4d07a] md:text-[12px]">
+                <p
+                  className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#f4d07a] md:mb-3 md:inline-block md:rounded-full md:border md:border-[#f4d07a]/55 md:bg-[#062216]/78 md:px-4 md:py-1.5 md:text-[12px] md:backdrop-blur-md md:shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
+                >
                   Crafted To Last
                 </p>
                 <h2

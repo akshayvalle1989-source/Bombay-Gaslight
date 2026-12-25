@@ -562,10 +562,10 @@ export function Navbar({
 
   return (
     <>
-      {/* Responsive Monument Navigation Bar: ultra-slim top bar on mobile (< md), left vertical rail on desktop (>= md) */}
+      {/* Unified Monument Top Navigation Bar on both mobile (< md) and desktop (>= md) */}
       <aside
         aria-label="Primary navigation"
-        className="fixed inset-x-0 top-0 z-[70] flex h-[42px] w-full flex-row items-center justify-between px-3.5 md:inset-x-auto md:inset-y-0 md:left-0 md:h-auto md:w-[64px] md:flex-col md:px-0 md:py-6 lg:w-[68px]"
+        className="fixed inset-x-0 top-0 z-[70] flex h-[42px] w-full flex-row items-center justify-between px-3.5 md:h-[48px] md:px-6 lg:px-8"
         style={{
           backgroundColor: COLORS.rail,
           boxShadow: '0 2px 14px rgba(20, 4, 8, 0.22)',
@@ -655,7 +655,7 @@ export function Navbar({
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-x-0 top-[42px] bottom-0 z-[60] overflow-hidden md:inset-y-0 md:right-0 md:left-[64px] lg:left-[68px]"
+          className="fixed inset-x-0 top-[42px] bottom-0 z-[60] overflow-hidden md:top-[48px]"
         >
           {/* 1. Deep burgundy-black angled curtain sweeping across viewport */}
           <div
