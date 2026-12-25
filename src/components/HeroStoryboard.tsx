@@ -124,6 +124,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const stackAccentRef = useRef<HTMLDivElement>(null)
     const f3WrapRef = useRef<HTMLDivElement>(null)
     const mobileF3VideoRef = useRef<HTMLVideoElement>(null)
+    const deskF3VideoRef = useRef<HTMLVideoElement>(null)
     const f3CopyRef = useRef<HTMLDivElement>(null)
 
     // Post-preloader Frame 1 intro on BOTH desktop & mobile:
@@ -534,18 +535,59 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
               </div>
 
-              {/* Desktop Frame 3 video (native 16:9 widescreen, zero crop, zero watermark!) */}
-              <div className="hidden md:block pointer-events-none absolute inset-0">
+              {/* Desktop Frame 3: razor-sharp 1080p uncropped bronze cookware + full live water ripples */}
+              {/* Ambient blurred edge-to-edge emerald & caustic reflection bleed prevents hard side bars */}
+              <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden bg-[#0a3623]">
                 <video
-                  src="/images/mobile-f3-bronze.mp4"
+                  src="/images/mobile-f3-bronze-1080p.mp4"
+                  poster="/images/mobile-f3-bronze-4k.jpg"
                   autoPlay
                   loop
                   muted
                   playsInline
                   preload="auto"
-                  aria-label="Gleaming hammered bronze and copper cookware set under warm golden spotlight with swirling steam"
-                  className="h-full w-full object-cover object-center"
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full scale-115 object-cover object-center blur-2xl opacity-90"
+                  style={{
+                    filter: 'blur(36px) saturate(1.2) brightness(0.84)',
+                  }}
                 />
+                {/* Soft subtle vignette so foreground hammered bronze vessels take full center stage */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 68% 92% at 50% 52%, transparent 32%, rgba(4, 24, 15, 0.52) 100%)',
+                  }}
+                />
+                {/* Sharp uncropped 1080p hero video — shows full spotlight, gleaming vessels & bottom water ripples */}
+                <div
+                  className="absolute left-1/2 top-0 h-full aspect-[9/16] -translate-x-1/2"
+                  style={{
+                    WebkitMaskImage:
+                      'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.65) 6%, black 14%, black 86%, rgba(0,0,0,0.65) 94%, transparent 100%)',
+                    maskImage:
+                      'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.65) 6%, black 14%, black 86%, rgba(0,0,0,0.65) 94%, transparent 100%)',
+                  }}
+                >
+                  <video
+                    ref={deskF3VideoRef}
+                    src="/images/mobile-f3-bronze-1080p.mp4"
+                    poster="/images/mobile-f3-bronze-4k.jpg"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with rippling water reflections and rising steam"
+                    className="h-full w-full object-cover object-center"
+                    style={{
+                      filter: 'contrast(1.16) saturate(1.22) brightness(1.05)',
+                    }}
+                  />
+                  <VideoWatermarkHeal videoRef={deskF3VideoRef} />
+                </div>
               </div>
 
               {/* Shared Frame 3 headline centered cleanly above the cookware */}
