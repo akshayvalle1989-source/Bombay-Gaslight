@@ -33,6 +33,8 @@ const FRAME1_BLOCKOUT_WORDS = [
   { text: 'flame.', italic: true, line: 1 },
 ]
 
+const SHUTTER_SLAT_COUNT = 10
+
 /**
  * Tight normalized (0..1) cutout polygon matching the polka-dot stove box & lit flame
  * inside mobile-hero-stove-4k.jpg (9:16 locked box). Zero wave lines draw inside it.
@@ -119,9 +121,9 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
     const f2HeadlineWordRefs = useRef<(HTMLSpanElement | null)[]>([])
     const f2CursorRef = useRef<HTMLSpanElement>(null)
 
-    // Unified Stacked Cards Transition + Frame 3 (Bronze, Steel, Ceramic)
-    const stackBackdropRef = useRef<HTMLDivElement>(null)
-    const stackAccentRef = useRef<HTMLDivElement>(null)
+    // Osmo Shutter Page Transition + Frame 3 (Bronze, Steel, Ceramic)
+    const shutterWrapRef = useRef<HTMLDivElement>(null)
+    const shutterSlatRefs = useRef<(HTMLDivElement | null)[]>([])
     const f3WrapRef = useRef<HTMLDivElement>(null)
     const mobileF3VideoRef = useRef<HTMLVideoElement>(null)
     const deskF3VideoRef = useRef<HTMLVideoElement>(null)
@@ -272,18 +274,16 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
           gsap.set(f2HeadlineWords, { opacity: 0, y: 10, filter: 'blur(4px)' })
         }
 
-        gsap.set(stackBackdropRef.current, { opacity: 0 })
-        gsap.set(stackAccentRef.current, {
-          opacity: 0,
-          yPercent: 0,
-          scale: 0.94,
-          borderRadius: 20,
-        })
+        const shutterSlats = shutterSlatRefs.current.filter(Boolean) as HTMLDivElement[]
+        gsap.set(shutterWrapRef.current, { opacity: 0 })
+        if (shutterSlats.length > 0) {
+          gsap.set(shutterSlats, { scaleY: 0, transformOrigin: 'bottom center' })
+        }
         gsap.set(f3WrapRef.current, {
           opacity: 0,
-          scale: 0.88,
-          yPercent: -4,
-          borderRadius: 22,
+          scale: 1,
+          yPercent: 0,
+          borderRadius: 0,
         })
         gsap.set(f3CopyRef.current, { opacity: 0, y: 18 })
 
@@ -357,36 +357,44 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
         tl.to(f2CursorRef.current, { opacity: 0, duration: 2.5 }, 57)
 
         /* ================================================================== */
-        /* [60 -> 87] OSMO STACKED CARDS TRANSITION -> FRAME 3 BRONZE STUDIO  */
+        /* [59 -> 83] OSMO 10-SLAT SHUTTER PAGE TRANSITION -> FRAME 3         */
+        /* Exact match to osmo-shutter-page-transition-1440x900.mp4           */
         /* ================================================================== */
-        tl.to(stackBackdropRef.current, { opacity: 1, duration: 4, ease: 'none' }, 60)
-        tl.set(stackAccentRef.current, { opacity: 1 }, 60)
-        tl.set(f3WrapRef.current, { opacity: 1 }, 60)
+        tl.set(shutterWrapRef.current, { opacity: 1 }, 59)
+        if (shutterSlats.length > 0) {
+          tl.set(shutterSlats, { transformOrigin: 'bottom center' }, 59)
+          tl.to(
+            shutterSlats,
+            {
+              scaleY: 1,
+              duration: 5.5,
+              stagger: { each: 0.45, from: 'end' },
+              ease: 'power2.inOut',
+            },
+            59
+          )
+        }
 
-        tl.to(
-          f2WrapRef.current,
-          { scale: 0.92, yPercent: 4, borderRadius: 20, duration: 7, ease: 'power2.out' },
-          60
-        )
-        tl.to(
-          stackAccentRef.current,
-          { scale: 0.95, yPercent: 1, duration: 7, ease: 'power2.out' },
-          60
-        )
-        tl.to(
-          f3WrapRef.current,
-          { scale: 0.9, yPercent: -2, duration: 7, ease: 'power2.out' },
-          60
-        )
+        // Swap Frame 2 -> full-bleed Frame 3 cleanly behind closed shutter
+        tl.set(f2WrapRef.current, { opacity: 0 }, 69)
+        tl.set(f3WrapRef.current, { opacity: 1, scale: 1, borderRadius: 0 }, 69)
 
-        tl.to(f2WrapRef.current, { yPercent: 108, duration: 10, ease: 'power3.in' }, 67)
-        tl.to(stackAccentRef.current, { yPercent: 108, duration: 10, ease: 'power3.in' }, 70)
-        tl.to(
-          f3WrapRef.current,
-          { scale: 1, yPercent: 0, borderRadius: 0, duration: 12, ease: 'power3.out' },
-          73
-        )
-        tl.to(f3CopyRef.current, { opacity: 1, y: 0, duration: 9, ease: 'power3.out' }, 78)
+        // Sweep slats open top -> bottom revealing Frame 3 bronze studio
+        if (shutterSlats.length > 0) {
+          tl.set(shutterSlats, { transformOrigin: 'top center' }, 70)
+          tl.to(
+            shutterSlats,
+            {
+              scaleY: 0,
+              duration: 6,
+              stagger: { each: 0.45, from: 'start' },
+              ease: 'power3.inOut',
+            },
+            70
+          )
+        }
+        tl.set(shutterWrapRef.current, { opacity: 0 }, 81.5)
+        tl.to(f3CopyRef.current, { opacity: 1, y: 0, duration: 9, ease: 'power3.out' }, 75)
 
         // Calm hold before scrolling naturally into the 6-item ShopGrid
         tl.to({}, { duration: 12 }, 88)
@@ -489,15 +497,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             </div>
 
             {/* ============================================================== */}
-            {/* STACKED CARDS BACKDROP + FRAME 3 (BOTH MOBILE & DESKTOP)       */}
+            {/* FRAME 3: BRONZE, STEEL, CERAMIC (BOTH MOBILE & DESKTOP)        */}
             {/* ============================================================== */}
-            <div
-              ref={stackBackdropRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-[12] bg-[#07160f]"
-              style={{ opacity: 0 }}
-            />
-
             <div
               ref={f3WrapRef}
               className="absolute inset-0 z-[13] overflow-hidden will-change-transform"
@@ -537,6 +538,18 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
 
               {/* Desktop Frame 3: native 16:9 widescreen orbiting bronze cookware + real water ripples */}
               <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden bg-[#0a3623]">
+                {/* Balanced SVG micro-sharpen filter (kernel sum = 1.0) brings out hammered bronze detail */}
+                <svg aria-hidden="true" className="absolute h-0 w-0">
+                  <defs>
+                    <filter id="f3-desktop-sharpen" colorInterpolationFilters="sRGB">
+                      <feConvolveMatrix
+                        order="3"
+                        kernelMatrix="0 -0.45 0 -0.45 2.8 -0.45 0 -0.45 0"
+                        preserveAlpha="true"
+                      />
+                    </filter>
+                  </defs>
+                </svg>
                 <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                   <video
                     ref={deskF3VideoRef}
@@ -549,7 +562,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with live rippling emerald water reflections and rising steam"
                     className="h-full w-full object-cover object-bottom"
                     style={{
-                      filter: 'contrast(1.12) saturate(1.16) brightness(1.03)',
+                      filter:
+                        'url(#f3-desktop-sharpen) contrast(1.18) saturate(1.24) brightness(1.04)',
                     }}
                   />
                   {/* Live feathered patch heals bottom-right Gemini sparkle cleanly in 16:9 coordinates */}
@@ -600,16 +614,29 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
               </div>
             </div>
 
-            {/* Middle peeking stacked transition card (warm terracotta-marigold matching Osmo) */}
+            {/* Osmo 10-slat horizontal shutter page transition (Frame 2 -> Frame 3) */}
             <div
-              ref={stackAccentRef}
+              ref={shutterWrapRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-[14] will-change-transform shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
-              style={{
-                opacity: 0,
-                background: 'linear-gradient(180deg, #d86228 0%, #c4511d 100%)',
-              }}
-            />
+              className="pointer-events-none absolute inset-0 z-[26] flex flex-col overflow-hidden"
+              style={{ opacity: 0 }}
+            >
+              {Array.from({ length: SHUTTER_SLAT_COUNT }).map((_, i) => (
+                <div
+                  key={`f2f3-shutter-${i}`}
+                  ref={(el) => {
+                    shutterSlatRefs.current[i] = el
+                  }}
+                  className="flex-1 will-change-transform"
+                  style={{
+                    backgroundColor: '#c4bdb0',
+                    boxShadow: 'inset 0 -1px 0 rgba(70, 62, 48, 0.22)',
+                    transform: 'scaleY(0)',
+                    transformOrigin: 'bottom center',
+                  }}
+                />
+              ))}
+            </div>
 
             {/* ============================================================== */}
             {/* FRAME 2: AMALFI OPEN-WINDOW KITCHEN (BOTH MOBILE & DESKTOP)    */}
@@ -860,7 +887,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             <div
               ref={frame1HeadlineRef}
               style={{ opacity: 0 }}
-              className="absolute top-[15.5%] left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-1 text-center md:top-[42%] md:left-[26%] md:max-w-[580px] md:px-4"
+              className="absolute top-[15.5%] left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-1 text-center md:top-[42%] md:left-[21.5%] md:max-w-[540px] md:px-4"
             >
               <h1
                 className="leading-[0.98] font-bold uppercase tracking-[0.015em] text-[#EFEE32]"
@@ -925,7 +952,7 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
             <div
               ref={quantifierRef}
               style={{ opacity: 0 }}
-              className="absolute top-[34.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform md:top-[64%] md:left-[26%]"
+              className="absolute top-[34.5%] left-1/2 -translate-x-1/2 -translate-y-1/2 will-change-transform md:top-[64%] md:left-[21.5%]"
             >
               <div
                 className="flex flex-col items-center justify-center rounded-[14px] border-[1.5px] border-[#E8A731] bg-white/25 px-4 py-1.5 text-center backdrop-blur-md shadow-[0_0_0_1px_rgba(232,167,49,0.28),0_6px_22px_rgba(14,32,52,0.12)] md:rounded-[18px] md:px-6 md:py-2.5"
