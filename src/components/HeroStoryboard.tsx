@@ -536,20 +536,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                 <VideoWatermarkHeal videoRef={mobileF3VideoRef} />
               </div>
 
-              {/* Desktop Frame 3: native 16:9 widescreen orbiting bronze cookware + real water ripples */}
+              {/* Desktop Frame 3: native 16:9 widescreen orbiting bronze cookware with raw realistic lighting (matching mobile) */}
               <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden bg-[#0a3623]">
-                {/* Balanced SVG micro-sharpen filter (kernel sum = 1.0) brings out hammered bronze detail */}
-                <svg aria-hidden="true" className="absolute h-0 w-0">
-                  <defs>
-                    <filter id="f3-desktop-sharpen" colorInterpolationFilters="sRGB">
-                      <feConvolveMatrix
-                        order="3"
-                        kernelMatrix="0 -0.45 0 -0.45 2.8 -0.45 0 -0.45 0"
-                        preserveAlpha="true"
-                      />
-                    </filter>
-                  </defs>
-                </svg>
                 <div className="absolute left-1/2 top-1/2 aspect-[16/9] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
                   <video
                     ref={deskF3VideoRef}
@@ -561,10 +549,6 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                     preload="auto"
                     aria-label="Camera orbiting gleaming hammered bronze and copper cookware set on wet dark slate with live rippling emerald water reflections and rising steam"
                     className="h-full w-full object-cover object-bottom"
-                    style={{
-                      filter:
-                        'url(#f3-desktop-sharpen) contrast(1.18) saturate(1.24) brightness(1.04)',
-                    }}
                   />
                   {/* Live feathered patch heals bottom-right Gemini sparkle cleanly in 16:9 coordinates */}
                   <VideoWatermarkHeal
@@ -629,8 +613,8 @@ export const HeroStoryboard = forwardRef<HeroStoryboardHandle, HeroStoryboardPro
                   }}
                   className="flex-1 will-change-transform"
                   style={{
-                    backgroundColor: '#c4bdb0',
-                    boxShadow: 'inset 0 -1px 0 rgba(70, 62, 48, 0.22)',
+                    backgroundColor: '#F4EDE0',
+                    boxShadow: 'inset 0 -1px 0 rgba(120, 92, 62, 0.16)',
                     transform: 'scaleY(0)',
                     transformOrigin: 'bottom center',
                   }}
